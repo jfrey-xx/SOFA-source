@@ -55,6 +55,28 @@ class VirtualSubjects():
         """
         assert(ID >= 0 and ID < self.nb_subjects)
         return self.trait_explicit + "-" + self._trait_secret + "::" + self._factors[ID]
+    
+    def check(self):
+        """
+        Checking that virtual subjects cover all the possible combinations of traits, and that each virtual subject can propose all possible actions. Retrun true if everything is fine, false otherwise -- and print infos.
+        """
+        is_good = True
+        if (self.nb_subjects != self.nb_subjects_theory):
+            print("Number of virtual subjects (%i) differs from the number of categories that should be possible (%s)." % (self.nb_subjects, self.nb_subjects_theory))
+            is_good = False
+            
+        # actions possible in theory
+        actions = pd.unique(self._data[self._action])
+        
+        # check against all subjects
+        for s in self._subjects:
+            s_actions = pd.unique(s._data.action)
+            if len(actions) is not len(s_actions):
+                print("Not all actions are possible for subjects ID=%i (%s): %s instead of %s" %
+                    (s.ID, self.getSubjectName(s.ID), s_actions, actions))
+                is_good = False
+            
+        return is_good
         
 class Subject():
     """
