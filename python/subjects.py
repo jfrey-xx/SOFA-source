@@ -40,7 +40,7 @@ class VirtualSubjects():
             # keep only what is necessary
             dat = pd.DataFrame({"action": dat[action], "observation": dat[observation]})
             # ID of subject is index within virtuals
-            s_id = self._factors.searchsorted(f)
+            s_id = self._factors.get_loc(f)
             self._subjects.append(Subject(dat, s_id))
         
     def __getitem__(self, ID):
@@ -95,5 +95,10 @@ class Subject():
         """
         randomely draw an observation corresponding to "action", which should belong to the factor of the "action" column in the data frame passed during init
         """
-        # TODO: implement
-        return 3
+        # fetch observations corresponding to action
+        obss = self._data[self._data.action == action].observation       
+        # will not go further if action does not exist
+        assert(len(obss) > 0), "Subject " + str(self.ID) + ", could not retrieve any observation for action [" + str(action) + "]."
+        # take out one
+        obs = obss.sample()
+        return float(obs)
