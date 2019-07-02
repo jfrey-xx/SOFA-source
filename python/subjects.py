@@ -3,19 +3,18 @@
 # CLasses to handle subjects
 
 import pandas as pd
-from numpy.random import RandomState
 
 class VirtualSubjects():
     """
     Will be creating "virtual" subjects, aggregating traits (e.g. low performance with high anxiety).
     """
-    def __init__(self, data, trait_explicit, trait_secret, action="adapt", observation="avg_perf_centered", seed=None):
+    def __init__(self, data, trait_explicit, trait_secret, action="adapt", observation="avg_perf_centered", random_state=None):
         """
         data: pandas data frame containing info about participants and performances.
         trait_explicit, trait_secret: in order to test model we have "explicit" traits (known by the model) and "secret" traits (unknown by the model, but that should be of importance and that will be used to group participants).
         action: the column grouping participants between conditions during the experiment, that codes the possible "actions" of a model
         observation: the column that will be used to draw observations after an action is performed, i.e. the criteria used to assess the models
-        seed: seed (int) that will be used by the random number generator to draw observations, None for random seed.
+        random_state: numpy.random.RandomState object that will be used as the random number generator to draw observations, None for random seed
         """
         self._data = data
         self.trait_explicit = trait_explicit
@@ -24,7 +23,7 @@ class VirtualSubjects():
         self._observation = observation
         
         # init random generator that will be shared among subjects
-        self._random_state = RandomState(seed)
+        self._random_state = random_state
         
         # merging levels of the factors of interest in a new column
         self._data["factor"] = (self._data[trait_explicit].astype(str) + "-" + 
@@ -61,6 +60,13 @@ class VirtualSubjects():
         assert(ID >= 0 and ID < self.nb_subjects)
         return self.trait_explicit + "-" + self._trait_secret + "::" + self._factors[ID]
     
+    def getActions(self):
+        """
+        Return a list of actions (each one coded by a string) that it is posible to take with this dataset.
+        """
+        actions = pd.unique(self._data[self._action])
+        return actions
+        
     def check(self):
         """
         Checking that virtual subjects cover all the possible combinations of traits, and that each virtual subject can propose all possible actions. Retrun true if everything is fine, false otherwise -- and print infos.
@@ -71,7 +77,7 @@ class VirtualSubjects():
             is_good = False
             
         # actions possible in theory
-        actions = pd.unique(self._data[self._action])
+        actions = self.getActions()
         
         # check against all subjects
         for s in self._subjects:

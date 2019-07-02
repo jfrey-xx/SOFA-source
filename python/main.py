@@ -3,8 +3,9 @@
 
 # Simulating various adaptive models that will select bias over time during experiments.
 
-# your data frame in R
-import pandas as pd
+import pandas as pd # your data frame in R
+from numpy.random import RandomState # used as random genererator
+
 from subjects import VirtualSubjects
 from model_random import ModelRandom
 
@@ -19,16 +20,19 @@ seed = 42
 # how many runs per participants?
 nb_runs = 10
 
-# and loading it
-data = pd.read_csv(data_file) 
-
 # Traits used to group subjects, one used by model, the other one that should adapt to
 # TODO: handle more than one traits for each category
 trait_explicit = "g_calib_reference"
 trait_secret = "g_toughMindedness"
-        
+
+# loading data
+data = pd.read_csv(data_file) 
+     
+# init random generator
+random_state = RandomState(seed)
+
 # generating virtual subjects, looking at all combinations of the two traits
-subjects = VirtualSubjects(data, trait_explicit, trait_secret, action="adapt", observation="avg_perf_centered", seed=seed)
+subjects = VirtualSubjects(data, trait_explicit, trait_secret, action="adapt", observation="avg_perf_centered", random_state=random_state)
 
 # we should not go forward if virtual subjects lack data
 if not subjects.check():
@@ -43,11 +47,11 @@ for i in range(0, subjects.nb_subjects):
     print("=== Subject ID %i ===" % subject.ID)
     
     for model_class in model_classes:
-        model = model_class(subject)
+        model = model_class(subject, subjects.getActions(), random_state=random_state)
         print("== init model %s ==" % model.getName())
         
         for r in range(nb_runs):
-            model.tick()
+            obs = model.tick()
     
 
 
