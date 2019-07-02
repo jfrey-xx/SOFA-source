@@ -24,9 +24,9 @@ class Model(object):
     def tick(self):
         """
         To be called 
-        Must be implemented by models, will take action and fetch one observation from subject to update state, that will return.
+        Must be implemented by models, will take action and fetch one observation from subject to update state, that will return to gether with selected action in a dict.
         """
-        return None
+        return ["noaction", 0]
 
     def getSubject(self):
         return self._subject

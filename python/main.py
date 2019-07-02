@@ -14,6 +14,9 @@ from model_random import ModelRandom
 # Note: no column should be named "factor", will be used to aggregate variables of interest
 data_file = "../output_tux2/fusion.csv"
 
+# where output should be saved to
+output_file = "../output_tux2/models.csv"
+
 # seed used by the various random generators, useful for reproducibility, None to disable
 seed = 42
 
@@ -41,7 +44,19 @@ if not subjects.check():
 # list of models to use
 model_classes = [ModelRandom]
 
+# init output dataframe: subject_id, model_name, run_number, action_taken, observation
+nb_data = subjects.nb_subjects * len(model_classes) * nb_runs
+
+df = pd.DataFrame({
+    "ID": -1,
+    "model": "NoModel",
+    "run": -1,
+    "action": "noaction",
+    "observation": 0.0
+    }, index=range(nb_data))
+
 # loop per subject, then per model
+k=0
 for i in range(0, subjects.nb_subjects):
     subject = subjects[i]
     print("=== Subject ID %i ===" % subject.ID)
@@ -51,11 +66,12 @@ for i in range(0, subjects.nb_subjects):
         print("== init model %s ==" % model.getName())
         
         for r in range(nb_runs):
-            obs = model.tick()
-    
-
-
-# drawing an observation from subject ID=0
-print(subjects[0]("positive"))
-print(subjects[0]("positive"))
-print(subjects[0]("positive"))
+            df.at[k, 'action'], df.at[k, 'observation'] = model.tick()
+            df.at[k, 'ID'] = subject.ID
+            df.at[k, 'model'] = model.getName()
+            df.at[k, 'run'] = r
+            k+=1
+            
+# exporting data
+print("Exporting to: " + output_file)
+df.to_csv(output_file, index=False)
