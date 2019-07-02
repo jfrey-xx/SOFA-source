@@ -3,23 +3,28 @@
 # CLasses to handle subjects
 
 import pandas as pd
+from numpy.random import RandomState
 
 class VirtualSubjects():
     """
     Will be creating "virtual" subjects, aggregating traits (e.g. low performance with high anxiety).
     """
-    def __init__(self, data, trait_explicit, trait_secret, action="adapt", observation="avg_perf_centered"):
+    def __init__(self, data, trait_explicit, trait_secret, action="adapt", observation="avg_perf_centered", seed=None):
         """
         data: pandas data frame containing info about participants and performances.
         trait_explicit, trait_secret: in order to test model we have "explicit" traits (known by the model) and "secret" traits (unknown by the model, but that should be of importance and that will be used to group participants).
         action: the column grouping participants between conditions during the experiment, that codes the possible "actions" of a model
         observation: the column that will be used to draw observations after an action is performed, i.e. the criteria used to assess the models
+        seed: seed (int) that will be used by the random number generator to draw observations, None for random seed.
         """
         self._data = data
         self.trait_explicit = trait_explicit
         self._trait_secret = trait_secret
         self._action = action
         self._observation = observation
+        
+        # init random generator that will be shared among subjects
+        self._random_state = RandomState(seed)
         
         # merging levels of the factors of interest in a new column
         self._data["factor"] = (self._data[trait_explicit].astype(str) + "-" + 
@@ -41,7 +46,7 @@ class VirtualSubjects():
             dat = pd.DataFrame({"action": dat[action], "observation": dat[observation]})
             # ID of subject is index within virtuals
             s_id = self._factors.get_loc(f)
-            self._subjects.append(Subject(dat, s_id))
+            self._subjects.append(Subject(dat, s_id, random_state = self._random_state))
         
     def __getitem__(self, ID):
         """ select one of the subjects """
@@ -83,13 +88,15 @@ class Subject():
     Helper class to handle actions and observations related to a (virtual) subject
     """
     
-    def __init__(self, data, ID):
+    def __init__(self, data, ID, random_state=None):
         """
         data: panda data frame with two colums, "action" and "observation"
         ID: a number representing the participant
+        random_state: an object from numpy.random.RandomState to draw random numbers from
         """
         self._data = data
         self.ID = ID
+        self._random_state = random_state
         
     def __call__(self, action):
         """
@@ -99,6 +106,6 @@ class Subject():
         obss = self._data[self._data.action == action].observation       
         # will not go further if action does not exist
         assert(len(obss) > 0), "Subject " + str(self.ID) + ", could not retrieve any observation for action [" + str(action) + "]."
-        # take out one
-        obs = obss.sample()
+        # take out one -- pd.DataFrame.sample will not use "random_state" if kept to None
+        obs = obss.sample(random_state = self._random_state)
         return float(obs)

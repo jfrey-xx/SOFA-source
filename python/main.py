@@ -12,6 +12,8 @@ from subjects import VirtualSubjects
 # Note: no column should be named "factor", will be used to aggregate variables of interest
 data_file = "../output_tux2/fusion.csv"
 
+# seed used by the various random generators, useful for reproducibility, None to disable
+seed = 42
 # and loading it
 data = pd.read_csv(data_file) 
 
@@ -21,11 +23,13 @@ trait_explicit = "g_calib_reference"
 trait_secret = "g_toughMindedness"
         
 # generating virtual subjects, looking at all combinations of the two traits
-subjects = VirtualSubjects(data, trait_explicit, trait_secret, action="adapt", observation="avg_perf_centered")
+subjects = VirtualSubjects(data, trait_explicit, trait_secret, action="adapt", observation="avg_perf_centered", seed=seed)
 
 # we should not go forward if virtual subjects lack data
 if not subjects.check():
     print("WARNING: uncharted areas ahead, virtual subjects do no sastisfy requirements for balanced data, model might crash or give erroneous results.")
 
 # drawing an observation from subject ID=0
+print(subjects[0]("positive"))
+print(subjects[0]("positive"))
 print(subjects[0]("positive"))
