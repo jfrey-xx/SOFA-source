@@ -1,0 +1,67 @@
+---
+title: "Modelisation postprocessing"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+    highlight: zenburn
+---
+
+Once models have been run, will analyse output.
+
+```{r}
+library(ggplot2)
+```
+
+Pre-process
+
+```{r}
+
+# will output data and groups there
+input_file <- "../output_tux2/models.csv"
+
+# ration of the runs that are considered as "warm-up". E.g. with 0.9, the last 10% on the runs will be used for stats and comparing models.
+warm_up_ratio = 0.9
+# loading main data
+data <- read.csv(input_file)
+```
+
+
+Global plot
+
+```{r}
+ggplot(aes(x=run, y=observation, color=model, fill=model), data=data) +
+    #geom_point()+
+    geom_smooth(method="loess") +
+    facet_grid(. ~ ID)
+```
+
+Runs that counts
+
+```{r}
+# select runs after warm up
+data_select <- data[data$run >=  max(data$run) * warm_up_ratio,]
+ggplot(aes(x=run, y=observation, color=model), data=data_select) +
+    geom_boxplot()+
+    facet_grid(. ~ ID)
+```
+
+Do not split subjects
+
+```{r}
+
+# select runs after warm up
+data_select <- data[data$run >=  max(data$run) * warm_up_ratio,]
+ggplot(aes(x=run, y=observation, color=model), data=data_select) +
+    geom_boxplot()
+```
+
+Merge by subjects
+
+```{r}
+datam <- aggregate(. ~ ID + model, data = data_select, mean)
+
+ggplot(aes(x=run, y=observation, color=model), data=datam) +
+    geom_boxplot()
+```

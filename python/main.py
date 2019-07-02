@@ -22,7 +22,7 @@ output_file = "../output_tux2/models.csv"
 seed = 42
 
 # how many runs per participants?
-nb_runs = 100
+nb_runs = 1000
 
 # Traits used to group subjects, one used by model, the other one that should adapt to
 # TODO: handle more than one traits for each category
@@ -53,7 +53,7 @@ model_args = [[],
 nb_data = subjects.nb_subjects * len(model_classes) * nb_runs
 
 df = pd.DataFrame({
-    "ID": -1,
+    "ID": "sub",
     "model": "NoModel",
     "run": -1,
     "action": "noaction",
@@ -79,7 +79,7 @@ for i in range(subjects.nb_subjects):
         
         for r in range(nb_runs):
             df.at[k, 'action'], df.at[k, 'observation'] = model.tick()
-            df.at[k, 'ID'] = subject.ID
+            df.at[k, 'ID'] = subjects.getSubjectName(subject.ID)
             df.at[k, 'model'] = model.getName()
             df.at[k, 'run'] = r
             k+=1
