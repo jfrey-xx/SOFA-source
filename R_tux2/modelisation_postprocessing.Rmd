@@ -12,6 +12,9 @@ Once models have been run, will analyse output.
 
 ```{r}
 library(ggplot2)
+library(ez)
+library(nlme) # another version of anova
+library(multcomp) # post-hoc with lme
 ```
 
 Pre-process
@@ -28,7 +31,7 @@ data <- read.csv(input_file)
 ```
 
 
-Global plot
+# Global plot
 
 ```{r}
 ggplot(aes(x=run, y=observation, color=model, fill=model), data=data) +
@@ -37,7 +40,7 @@ ggplot(aes(x=run, y=observation, color=model, fill=model), data=data) +
     facet_grid(. ~ ID)
 ```
 
-Runs that counts
+# Runs that counts
 
 ```{r}
 # select runs after warm up
@@ -47,21 +50,74 @@ ggplot(aes(x=run, y=observation, color=model), data=data_select) +
     facet_grid(. ~ ID)
 ```
 
-Do not split subjects
+ezanova, compare both subjects and models
+
+```{r}
+rt_anova = ezANOVA(
+    data = data_select,
+    dv = .(observation),
+    wid = .(run), # trick to compare ID and models
+    within = .(ID, model)
+)
+
+print(rt_anova)
+```
+
+
+lmer/post-hoc
+
+To handle repeated measures (within-subject experimental plan) with post-hoc test.
+
+```{r}
+lme_velocity = lme(observation ~ ID*model, data=data_select, random = ~1|run)
+anova(lme_velocity)
+
+summary(glht(lme_velocity, linfct=mcp(model = "Tukey")), test = adjusted(type = "fdr"))
+summary(glht(lme_velocity, linfct=mcp(ID = "Tukey")), test = adjusted(type = "fdr"))
+
+```
+
+
+# Do not split subjects
 
 ```{r}
 
 # select runs after warm up
 data_select <- data[data$run >=  max(data$run) * warm_up_ratio,]
-ggplot(aes(x=run, y=observation, color=model), data=data_select) +
+ggplot(aes(x=model, y=observation, color=model), data=data_select) +
     geom_boxplot()
 ```
 
-Merge by subjects
+# Merge by subjects
 
 ```{r}
 datam <- aggregate(. ~ ID + model, data = data_select, mean)
 
-ggplot(aes(x=run, y=observation, color=model), data=datam) +
+ggplot(aes(x=model, y=observation, color=model), data=datam) +
     geom_boxplot()
+```
+
+
+ezanova
+
+```{r}
+rt_anova = ezANOVA(
+    data = datam,
+    dv = .(observation),
+    wid = .(ID),
+    within = .(model)
+)
+
+print(rt_anova)
+```
+
+lmer/post-hoc
+
+To handle repeated measures (within-subject experimental plan) with post-hoc test.
+
+```{r}
+lme_velocity = lme(observation ~ model, data=datam, random = ~1|ID)
+anova(lme_velocity)
+
+summary(glht(lme_velocity, linfct=mcp(model = "Tukey")), test = adjusted(type = "fdr"))
 ```
