@@ -48,7 +48,7 @@ models = [
     {"model": ModelRandom},
     {"model": ModelFixed, "args": ["noadapt"]},
     {"model": ModelFixed, "args": ["positive"]},
-    {"model": ModelFixed, "args": ["negative"]}
+    {"model": ModelFixed, "args": ["negative"]},
     {"model": ModelAdaptive, "args": [None]}
 ]
 

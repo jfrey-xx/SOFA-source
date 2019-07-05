@@ -80,4 +80,6 @@ class ModelAdaptive(Model):
         # if option set, add it to list
         if self._observations_strength >= 0:
             self._obs[action] = np.append(self._obs[action], obs)
+        # increase weight for next run
+        self._nb_obs += 1
         return action, obs
