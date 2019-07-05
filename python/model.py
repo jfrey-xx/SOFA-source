@@ -7,12 +7,13 @@ class Model(object):
     """
     Abstract class to implement models.
     subject: an instance of Subject, to fetch observation from
-    actions: possible actions for the model (a list of unique strings)
+    actions: possible actions for the model (a list of unique strings, len > 0)
     name: name of the model
     random_state: numpy.random.RandomState object that will be used as the random number generator to draw observations, None for random seed
     """
     def __init__(self, subject, actions, name="GenericModel", random_state=None):
         self._subject = subject
+        assert(len(actions) > 0)
         self._actions = actions
         self._name = name
         if (random_state is None):
