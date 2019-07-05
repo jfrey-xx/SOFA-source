@@ -42,15 +42,16 @@ subjects = VirtualSubjects(data, trait_explicit, trait_secret, action="adapt", o
 if not subjects.check():
     print("WARNING: uncharted areas ahead, virtual subjects do no sastisfy requirements for balanced data, model might crash or give erroneous results.")
 
-# list of models to use
-model_classes = [ModelRandom, ModelFixed, ModelFixed, ModelFixed]
-# corresponding lists of arguments for the model (leave empty list if none)
-model_args = [[], 
-              # will try each of the 3 actions for ModelFixed
-              ["noadapt"], ["positive"], ["negative"]
-             ]
+# models and their associated parameters, if any
+models = [
+    {"model": ModelRandom},
+    {"model": ModelFixed, "args": ["noadapt"]},
+    {"model": ModelFixed, "args": ["positive"]},
+    {"model": ModelFixed, "args": ["negative"]}
+]
+
 # init output dataframe: subject_id, model_name, run_number, action_taken, observation
-nb_data = subjects.nb_subjects * len(model_classes) * nb_runs
+nb_data = subjects.nb_subjects * len(models) * nb_runs
 
 df = pd.DataFrame({
     "ID": "sub",
@@ -66,15 +67,20 @@ for i in range(subjects.nb_subjects):
     subject = subjects[i]
     print("=== Subject ID %i ===" % subject.ID)
     
-    for m in range(len(model_classes)):
+    for m in models:
         # hacking a bit to have variable and parametrizable arguments
         # minimum set of argument for base class
-        main_args =  [subject, subjects.getActions()]
+        args =  [subject, subjects.getActions()]
         # adding arguments for this specific model
-        args = model_args[m] + main_args
+        if "args" in m:
+            args = m["args"] + args
+        # same for optional arguments
+        kwargs = {"random_state":random_state}
+        if "kwargs" in m:
+            kwargs.update(m["kwargs"])
         # retrieve and launch model
-        model_class = model_classes[m]
-        model = model_class(*args, random_state=random_state)
+        model_class = m["model"]
+        model = model_class(*args, **kwargs)
         print("== init model %s ==" % model.getName())
         
         for r in range(nb_runs):
