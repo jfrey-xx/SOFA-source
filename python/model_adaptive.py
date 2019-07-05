@@ -15,30 +15,42 @@ class ModelAdaptive(Model):
     TODO: criteria from parameter (e.g. max or min)
     """
     
-    def __init__(self, priors, priors_strength=1, observations_strength=1, *args, **kwargs):
+    def __init__(self, priors, *args, **kwargs):  # used: priors_strength=1, observations_strength=1
         """
         priors: a dict the size of the possible actions, expected mean outcome for each action. None: if no given priors, will defalut to same proba for all actions for the first observations.
-        priors_strength: positive float, up to which point the priors will take precedence over observations. 0: disable priors, init with same proba for all actions.
-        observations_strength: float: positive: with each iteration the action with highest outcome will be more likely to be picked. 0: observation will have the same weight all along. -1: disable observations.
+        optional parameters:
+            priors_strength=1: positive float, up to which point the priors will take precedence over observations. 0: disable priors, init with same proba for all actions.
+            observations_strength=1: float: positive: with each iteration the action with highest outcome will be more likely to be picked. 0: observation will have the same weight all along. -1: disable observations.
         """
+        # TODO: less hackish way to get both named parameters and variable parameters in python2
+        if "priors_strength" in kwargs:
+            priors_strength = kwargs["prior_strength"]
+            kwargs.pop("priors_strength")
+        else:
+            priors_strength = 1
+        if "observations_strength" in kwargs:
+            observations_strength = kwargs["observations_strenght"]
+            kwargs.pop("observations_strength")
+        else:
+            observations_strength = 1
         super(ModelAdaptive, self).__init__(*args, name="ModelAdaptive", **kwargs)
-        # init strucured array to hold data
-        actions = self.getActions()
-        # observations will be held in struct array, init with priors 
-        data = np.zeros(1, dtype={'names':(actions), 'formats':(['f4'] * len(actions))})
-        self._obs = np.array(data)
-        if priors is not None and self._priors_strenth > 0:
+        # observations will be held in dict and init with priors, if any, or equal proba
+        self._obs = dict()
+        #data = np.zeros(1, dtype={'names':(actions), 'formats':(['f4'] * len(actions))})
+        #self._obs = np.array(data)
+        if priors is not None and priors_strength > 0:
             # some early check about priors
             assert(type(priors) == dict)
             assert(len(priors) == len(self.getActions()))
-            self._priors = np.array(data)
+            self._priors = dict()
             # update priors with weight, init obs with priors
             for a in self.getActions():
-                self._priors[a][0] = priors[a] * self._priors_strenth
-                self._obs[a][0] = priors[a]
+                self._priors[a] = float(priors[a]) * priors_strength
+                self._obs[a] = np.array(float(priors[a]))
         else:
+            self._priors = None
             for a in self.getActions():  
-                self._obs[a] = [1./len(self.getActions())]
+                self._obs[a] = np.array(1./len(self.getActions()))
         self._observations_strength = observations_strength
         self._nb_obs=0
 
@@ -61,8 +73,8 @@ class ModelAdaptive(Model):
         # choose action using softmax, transform to cumulative proba to draw an index
         ws = np.cumsum(softmax(w))
         # draw a numbre, retrieve index corresponding to action
-        r = self._getRandomState().rand()
-        action = actions[np.nonzero(r < ws)[0]]
+        r = self.getRandomState().rand()
+        action = actions[np.nonzero(r < ws)][0]
         # draw observation
         obs = self.getSubject()(action)
         # if option set, add it to list
