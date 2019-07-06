@@ -46,9 +46,9 @@ if not subjects.check():
     print("WARNING: uncharted areas ahead, virtual subjects do no sastisfy requirements for balanced data, model might crash or give erroneous results.")
 
 # creating priors about various traits -- random values at the moment
-priors = Priors()
-priors.add("g_calib_reference", "high", {"noadapt": 0.50, "positive": 0.60, "negative": 0.80})
-priors.add("g_calib_reference", "low", {"noadapt": 0.55, "positive": 0.66, "negative": 0.88})
+priors = Priors(data_filename="../output_tux2/priors.csv")
+print(priors._priors)
+
 
 # models and their associated parameters, if any
 models = [

@@ -1,8 +1,13 @@
 # helper class for coding priors
 
 class Priors():
-    def __init__(self):
+    def __init__(self, data_filename=""):
+        """
+        data_filename: if set, will load priors from a CSV file
+        """
         self._priors = dict()
+        if data_filename != "":
+            self.load(data_filename)
         
     def add(self, trait, level, expected_values):
         """
@@ -25,3 +30,14 @@ class Priors():
                 if action in self._priors[trait][level]:
                     return self._priors[trait][level][action]
         return None
+        
+    def load(self, filename):
+        """
+        Loading priors from a CSV filename, formatted with following columns: trait, level, action, value
+        """
+        import pandas as pd
+        data = pd.read_csv(filename)
+        # sanity check
+        assert (sum(data.columns == ["trait", "level", "action", "value"]) == 4), "data file poorly formatted, expects columns:  trait, level, action, value"
+        for _, r in data.iterrows():
+            self.add(r['trait'], r['level'], {r['action']: r['value']})

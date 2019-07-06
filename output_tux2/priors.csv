@@ -1,0 +1,7 @@
+trait,level,action,value
+g_calib_reference,high,noadapt,0.50
+g_calib_reference,high,positive,0.60
+g_calib_reference,high,negative,0.80
+g_calib_reference,low,noadapt,0.55
+g_calib_reference,low,positive,0.66
+g_calib_reference,low,negative,0.88
