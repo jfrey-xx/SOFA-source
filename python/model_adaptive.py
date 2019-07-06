@@ -11,13 +11,13 @@ def softmax(x):
 class ModelAdaptive(Model):
     """
     Take into consideration priors about actions and observations, i.e. what is the mean outcome of each action. Will select more likely action leading to highest outcome.
-    NB: eratz of Bayes inference, using some kind of expected value from a Dirichlet-like distribution 
-    TODO: criteria from parameter (e.g. max or min)
+    Note: the values for priors and observations should be from the same units in order for the various "strengths" to make sense
+    TODO: add parameter to chosse the criteria for selecting action (e.g. max or min)
     """
     
     def __init__(self, priors, *args, **kwargs):  # used: priors_strength=1, observations_strength=1
         """
-        priors: a dict the size of the possible actions, expected mean outcome for each action. None: if no given priors, will defalut to same proba for all actions for the first observations.
+        priors: Prior object, will fetch frmom it expected mean outcome for each action. If no given priors, will defalut to same proba for all actions for the first observations. Init will fail if there is no prior for each trait/level/action of the subject. Note: average priors among actions if several of them are available.
         optional parameters:
             priors_strength=1: positive float, up to which point the priors will take precedence over observations. 0: disable priors, init with same proba for all actions.
             observations_strength=1: float: positive: with each iteration the action with highest outcome will be more likely to be picked. 0: observation will have the same weight all along. -1: disable observations.
@@ -33,20 +33,22 @@ class ModelAdaptive(Model):
             kwargs.pop("observations_strength")
         else:
             observations_strength = 1
-        super(ModelAdaptive, self).__init__(*args, name="ModelAdaptive", **kwargs)
+        # default name    
+        if "name" not in kwargs:
+            kwargs["name"] = "ModelAdaptive"
+        else:
+            observations_strength = 1
+        super(ModelAdaptive, self).__init__(*args, **kwargs)
         # observations will be held in dict and init with priors, if any, or equal proba
         self._obs = dict()
-        #data = np.zeros(1, dtype={'names':(actions), 'formats':(['f4'] * len(actions))})
-        #self._obs = np.array(data)
         if priors is not None and priors_strength > 0:
-            # some early check about priors
-            assert(type(priors) == dict)
-            assert(len(priors) == len(self.getActions()))
-            self._priors = dict()
-            # update priors with weight, init obs with priors
+            # priors will be used, init them
+            self._initPriors(priors)
+            print(self._priors)
+            # update priors with weight, init obs with priors%
             for a in self.getActions():
-                self._priors[a] = float(priors[a]) * priors_strength
-                self._obs[a] = np.array(float(priors[a]))
+                self._obs[a] = self._priors[a]
+                self._priors[a] *= priors_strength
         else:
             self._priors = None
             for a in self.getActions():  
@@ -54,7 +56,24 @@ class ModelAdaptive(Model):
         self._observations_strength = observations_strength
         self._nb_obs=0
 
-    
+    def _initPriors(self, priors):
+        """
+        "Flatten" a Priors object into a dict of expected values for each possible actions.
+        """
+        self._priors = dict()
+        # average action expected values over available infos
+        for a in self.getActions():
+            evalues = []
+            # retrieve subject's info, iterate over traits
+            infos = self.getSubject().getInfos()
+            for trait in infos.keys():            
+                level = infos[trait]
+                evalue = priors.get(trait, level, a)
+                if evalue != None:
+                    evalues.append(evalue)
+            assert (len(evalues) > 0), "There was no prior for action [%s]" % a
+            self._priors[a] = float(np.mean(evalues))
+        
     def tick(self):
         actions = self.getActions()
         w = np.zeros((len(actions), 1))

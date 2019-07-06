@@ -120,11 +120,8 @@ class Subject():
         obs = obss.sample(random_state = self._random_state)
         return float(obs)
     
-    def getInfo(self, trait):
+    def getInfos(self):
         """
-        Return the information, if any, associated to the key "trait". Otherwise returns None
+        Return a copy of the information about the subject, a dict of traits and their associated level.
         """
-        if trait in self._infos:
-            return self._infos[trait]
-        else:
-            None
+        return dict(self._infos)

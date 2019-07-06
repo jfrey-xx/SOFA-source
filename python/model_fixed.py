@@ -9,7 +9,10 @@ class ModelFixed(Model):
         """
         select_action: will always select this action
         """
-        super(ModelFixed, self).__init__(*args, name="ModelFixed"+"-"+str(select_action), **kwargs)
+        # default name    
+        if "name" not in kwargs:
+            kwargs["name"] = "ModelFixed"+"-"+str(select_action)
+        super(ModelFixed, self).__init__(*args, **kwargs)
         self._the_action = select_action
     
     def tick(self):

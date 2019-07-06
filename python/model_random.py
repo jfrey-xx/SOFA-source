@@ -6,7 +6,10 @@ class ModelRandom(Model):
     """
     
     def __init__(self, *args, **kwargs):
-        super(ModelRandom, self).__init__(*args, name="ModelRandom", **kwargs)
+        # default name    
+        if "name" not in kwargs:
+            kwargs["name"] = "ModelRandom"
+        super(ModelRandom, self).__init__(*args, **kwargs)
 
     
     def tick(self):
