@@ -41,11 +41,13 @@ class VirtualSubjects():
         for f in self._factors:
             # data for this virtual subject
             dat = self._data[self._data.factor == f]
+            # build visible infos for subject -- only from the trait_explicit at the moment, consider that we only have one unique value
+            infos = {trait_explicit: pd.unique(self._data[self._data.factor == f][trait_explicit])[0]}
             # keep only what is necessary
             dat = pd.DataFrame({"action": dat[action], "observation": dat[observation]})
             # ID of subject is index within virtuals
             s_id = self._factors.get_loc(f)
-            self._subjects.append(Subject(dat, s_id, random_state = self._random_state))
+            self._subjects.append(Subject(dat, s_id, infos=infos, random_state = self._random_state))
         
     def __getitem__(self, ID):
         """ select one of the subjects """
@@ -94,14 +96,16 @@ class Subject():
     Helper class to handle actions and observations related to a (virtual) subject
     """
     
-    def __init__(self, data, ID, random_state=None):
+    def __init__(self, data, ID, infos=dict(), random_state=None):
         """
         data: panda data frame with two colums, "action" and "observation"
         ID: a number representing the participant
+        infos: a dictionnary with key/values describing traits of the participants, that can be used later on to give priors to models.
         random_state: an object from numpy.random.RandomState to draw random numbers from
         """
         self._data = data
         self.ID = ID
+        self._infos = infos
         self._random_state = random_state
         
     def __call__(self, action):
@@ -115,3 +119,12 @@ class Subject():
         # take out one -- pd.DataFrame.sample will not use "random_state" if kept to None
         obs = obss.sample(random_state = self._random_state)
         return float(obs)
+    
+    def getInfo(self, trait):
+        """
+        Return the information, if any, associated to the key "trait". Otherwise returns None
+        """
+        if trait in self._infos:
+            return self._infos[trait]
+        else:
+            None

@@ -17,13 +17,14 @@ from model_adaptive import ModelAdaptive
 data_file = "../output_tux2/fusion.csv"
 
 # where output should be saved to
-output_file = "../output_tux2/models.csv"
+#output_file = "../output_tux2/models.csv"
+output_file = "../output_tux2/models_test.csv"
 
 # seed used by the various random generators, useful for reproducibility, None to disable
 seed = 42
 
 # how many runs per participants?
-nb_runs = 1000
+nb_runs = 1#000
 
 # Traits used to group subjects, one used by model, the other one that should adapt to
 # TODO: handle more than one traits for each category
@@ -45,10 +46,10 @@ if not subjects.check():
 
 # models and their associated parameters, if any
 models = [
-    {"model": ModelRandom},
-    {"model": ModelFixed, "args": ["noadapt"]},
-    {"model": ModelFixed, "args": ["positive"]},
-    {"model": ModelFixed, "args": ["negative"]},
+    #{"model": ModelRandom},
+    #{"model": ModelFixed, "args": ["noadapt"]},
+    #{"model": ModelFixed, "args": ["positive"]},
+    #{"model": ModelFixed, "args": ["negative"]},
     {"model": ModelAdaptive, "args": [None]}
 ]
 
@@ -68,7 +69,7 @@ k=0
 for i in range(subjects.nb_subjects):
     subject = subjects[i]
     print("=== Subject ID %i ===" % subject.ID)
-    
+    print("Infos: " + str(subject._infos))
     for m in models:
         # hacking a bit to have variable and parametrizable arguments
         # minimum set of argument for base class
