@@ -22,7 +22,7 @@ Pre-process
 ```{r}
 
 # will output data and groups there
-input_file <- "../output_tux2/models.csv"
+input_file <- "../output_tux2/models.csv.bz2"
 
 # ration of the runs that are considered as "warm-up". E.g. with 0.9, the last 10% on the runs will be used for stats and comparing models.
 warm_up_ratio = 0.9
@@ -37,7 +37,7 @@ data <- read.csv(input_file)
 ggplot(aes(x=run, y=observation, color=model, fill=model), data=data) +
     #geom_point()+
     geom_smooth(method="loess") +
-    facet_grid(. ~ ID)
+    facet_grid(set ~ ID_num)
 ```
 
 # Runs that counts
@@ -47,7 +47,7 @@ ggplot(aes(x=run, y=observation, color=model, fill=model), data=data) +
 data_select <- data[data$run >=  max(data$run) * warm_up_ratio,]
 ggplot(aes(x=run, y=observation, color=model), data=data_select) +
     geom_boxplot()+
-    facet_grid(. ~ ID)
+    facet_grid(set ~ ID_num)
 ```
 
 ezanova, compare both subjects and models
@@ -56,8 +56,8 @@ ezanova, compare both subjects and models
 rt_anova = ezANOVA(
     data = data_select,
     dv = .(observation),
-    wid = .(run), # trick to compare ID and models
-    within = .(ID, model)
+    wid = .(ID), # trick to compare ID and models
+    within = .(model)
 )
 
 print(rt_anova)
@@ -69,11 +69,11 @@ lmer/post-hoc
 To handle repeated measures (within-subject experimental plan) with post-hoc test.
 
 ```{r}
-lme_velocity = lme(observation ~ ID*model, data=data_select, random = ~1|run)
+lme_velocity = lme(observation ~ model, data=data_select, random = ~1|run)
 anova(lme_velocity)
 
 summary(glht(lme_velocity, linfct=mcp(model = "Tukey")), test = adjusted(type = "fdr"))
-summary(glht(lme_velocity, linfct=mcp(ID = "Tukey")), test = adjusted(type = "fdr"))
+
 
 ```
 

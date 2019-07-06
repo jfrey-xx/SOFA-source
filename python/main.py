@@ -17,89 +17,113 @@ from priors import Priors
 # Note: no column should be named "factor", will be used to aggregate variables of interest
 data_file = "../output_tux2/fusion.csv"
 
-# where output should be saved to
+# where output should be saved to -- change export line at the end of the file to match compression filename
 #output_file = "../output_tux2/models.csv"
-output_file = "../output_tux2/models_test.csv"
+output_file = "../output_tux2/models.csv.bz2"
 
 # seed used by the various random generators, useful for reproducibility, None to disable
 seed = 42
 
 # how many runs per participants?
-nb_runs = 1#000
-
-# Traits used to group subjects, one used by model, the other one that should adapt to
-# TODO: handle more than one traits for each category
-trait_explicit = "g_calib_reference"
-trait_secret = "g_toughMindedness"
+nb_runs = 100
 
 # loading data
 data = pd.read_csv(data_file) 
+
+# creating priors about various traits -- random values at the moment
+priors = Priors(data_filename="../output_tux2/priors.csv")
+print("Loaded priors: " + str(priors._priors))
+
+# generate various sets of virtual subjects using combinations of explicit/secret traits.
+# TODO: handle more than one traits for each category
+sets = [
+    ["g_calib_reference", "g_extraversion"],
+    ["g_calib_reference", "g_toughMindedness"],
+    ["g_calib_reference", "g_selfControl"],
+    ["g_extraversion", "g_anxiety"],
+    ["g_extraversion", "g_toughMindedness"],
+    ["g_extraversion", "g_independence"],
+    ["g_anxiety", "g_toughMindedness"],
+    ["g_anxiety", "g_independence"],
+    ["g_anxiety", "g_selfControl"],
+    ["g_toughMindedness", "g_independence"],
+    ["g_toughMindedness", "g_selfControl"],
+    ["g_independence", "g_selfControl"],
+    ["g_selfControl", "g_competition_enjoyment"]
+]
+
+# models and their associated parameters, if any
+models = [
+    {"model": ModelRandom},
+    {"model": ModelFixed, "args": ["noadapt"]},
+    {"model": ModelFixed, "args": ["positive"]},
+    {"model": ModelFixed, "args": ["negative"]},
+    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive-nopriors"}},
+    #{"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelAdaptive-priors"}}
+]
      
 # init random generator
 random_state = RandomState(seed)
 
-# generating virtual subjects, looking at all combinations of the two traits
-subjects = VirtualSubjects(data, trait_explicit, trait_secret, action="adapt", observation="avg_perf_centered", random_state=random_state)
+# to optimize execution init output with lists, will be converted before export to dataframe: set_id, subject_id, model_name, run_number, action_taken, observation
+nb_data = len(sets) * subjects.nb_subjects * len(models) * nb_runs
+output = {
+    "set": ["set"]*nb_data,
+    "ID": ["sub"]*nb_data,
+    "ID_num": [-1]*nb_data,
+    "model": ["NoModel"]*nb_data,
+    "run": [-1]*nb_data,
+    "action": ["noaction"]*nb_data,
+    "observation": [0.0]*nb_data
+}
 
-# we should not go forward if virtual subjects lack data
-if not subjects.check():
-    print("WARNING: uncharted areas ahead, virtual subjects do no sastisfy requirements for balanced data, model might crash or give erroneous results.")
-
-# creating priors about various traits -- random values at the moment
-priors = Priors(data_filename="../output_tux2/priors.csv")
-print(priors._priors)
-
-
-# models and their associated parameters, if any
-models = [
-    #{"model": ModelRandom},
-    #{"model": ModelFixed, "args": ["noadapt"]},
-    #{"model": ModelFixed, "args": ["positive"]},
-    #{"model": ModelFixed, "args": ["negative"]},
-    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive-nopriors"}},
-    {"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelAdaptive-priors"}}
-]
-
-# init output dataframe: subject_id, model_name, run_number, action_taken, observation
-nb_data = subjects.nb_subjects * len(models) * nb_runs
-
-df = pd.DataFrame({
-    "ID": "sub",
-    "model": "NoModel",
-    "run": -1,
-    "action": "noaction",
-    "observation": 0.0
-    }, index=range(nb_data))
-
-# loop per subject, then per model
+# loop per sets, then subject, then per model
 k=0
-for i in range(subjects.nb_subjects):
-    subject = subjects[i]
-    print("=== Subject ID %i ===" % subject.ID)
-    print("Infos: " + str(subject._infos))
-    for m in models:
-        # hacking a bit to have variable and parametrizable arguments
-        # minimum set of argument for base class
-        args =  [subject, subjects.getActions()]
-        # adding arguments for this specific model
-        if "args" in m:
-            args = m["args"] + args
-        # same for optional arguments
-        kwargs = {"random_state":random_state}
-        if "kwargs" in m:
-            kwargs.update(m["kwargs"])
-        # retrieve and launch model
-        model_class = m["model"]
-        model = model_class(*args, **kwargs)
-        print("== init model %s ==" % model.getName())
-        
-        for r in range(nb_runs):
-            df.at[k, 'action'], df.at[k, 'observation'] = model.tick()
-            df.at[k, 'ID'] = subjects.getSubjectName(subject.ID)
-            df.at[k, 'model'] = model.getName()
-            df.at[k, 'run'] = r
-            k+=1
+for st in sets:
+    # TODO: revert both as well for priors
+    trait_explicit = st[0]
+    trait_secret = st[1]
+    
+    # generating virtual subjects, looking at all combinations of the two traits
+    subjects = VirtualSubjects(data, trait_explicit, trait_secret, action="adapt", observation="avg_perf_centered", random_state=random_state)
+    
+    # we should not go forward if virtual subjects lack data
+    if not subjects.check():
+        print("WARNING: uncharted areas ahead, virtual subjects do no sastisfy requirements for balanced data, model might crash or give erroneous results.")
+    
+    for i in range(subjects.nb_subjects):
+        subject = subjects[i]
+        print("=== Subject ID %i ===" % subject.ID)
+        print("Infos: " + str(subject._infos))
+        for m in models:
+            # hacking a bit to have variable and parametrizable arguments
+            # minimum set of argument for base class
+            args =  [subject, subjects.getActions()]
+            # adding arguments for this specific model
+            if "args" in m:
+                args = m["args"] + args
+            # same for optional arguments
+            kwargs = {"random_state":random_state}
+            if "kwargs" in m:
+                kwargs.update(m["kwargs"])
+            # retrieve and launch model
+            model_class = m["model"]
+            model = model_class(*args, **kwargs)
+            print("== init model %s ==" % model.getName())
             
+            for r in range(nb_runs):
+                # run model, append result to dataframe
+                action, obs = model.tick()
+                output["action"][k] = action
+                output["observation"][k] = obs
+                output["set"][k] = trait_explicit + "-" + trait_secret
+                output["ID"][k] = subjects.getSubjectName(subject.ID)
+                output["ID_num"][k] = subject.ID
+                output["model"][k] = model.getName()
+                output["run"][k] = r
+                k+=1
+           
 # exporting data
+df = pd.DataFrame(output)
 print("Exporting to: " + output_file)
-df.to_csv(output_file, index=False)
+df.to_csv(output_file, index=False, compression="bz2")
