@@ -36,8 +36,6 @@ class ModelAdaptive(Model):
         # default name    
         if "name" not in kwargs:
             kwargs["name"] = "ModelAdaptive"
-        else:
-            observations_strength = 1
         super(ModelAdaptive, self).__init__(*args, **kwargs)
         # observations will be held in dict and init with priors, if any, or equal proba
         self._obs = dict()

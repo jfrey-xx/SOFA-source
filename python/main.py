@@ -26,7 +26,7 @@ output_file = "../output_tux2/models.csv.bz2"
 seed = 42
 
 # how many runs per participants?
-nb_runs = 24
+nb_runs = 18
 
 # loading data
 data = pd.read_csv(data_file)
@@ -104,9 +104,9 @@ models = [
     {"model": ModelFixed, "args": ["noadapt"]},
     {"model": ModelFixed, "args": ["positive"]},
     {"model": ModelFixed, "args": ["negative"]},
-    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive"}},
-    {"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelPriors", "observations_strength": -1}},
-    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAntiPriors", "observations_strength": -1}},
+    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive", "observations_strength": 2}},
+    {"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelPriors", "observations_strength": -1, "priors_strength": 1000}},
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAntiPriors", "observations_strength": -1, "priors_strength": 1000}},
     {"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelAdaptive+Priors", "observations_strength": 2, "priors_strength": 10}},
     {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors", "observations_strength": 2, "priors_strength": 10}},
 ]
