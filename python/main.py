@@ -4,6 +4,7 @@
 # Simulating various adaptive models that will select bias over time during experiments.
 
 import pandas as pd # your data frame in R
+import numpy as np
 from numpy.random import RandomState # used as random genererator
 
 from subjects import VirtualSubjects
@@ -28,11 +29,11 @@ seed = 42
 nb_runs = 100
 
 # loading data
-data = pd.read_csv(data_file) 
+data = pd.read_csv(data_file)
 
-# creating priors about various traits -- random values at the moment
-priors = Priors(data_filename="../output_tux2/priors.csv")
-print("Loaded priors: " + str(priors._priors))
+# for the use of priors, we will select first session as "training"
+data_train = pd.DataFrame(data[data['session'] == 1])
+data_test = pd.DataFrame(data[data['session'] == 2])
 
 # generate various sets of virtual subjects using combinations of explicit/secret traits.
 # TODO: handle more than one traits for each category
@@ -52,14 +53,43 @@ sets = [
     ["g_selfControl", "g_competition_enjoyment"]
 ]
 
+# column in dataset that corresponds to the action
+action_name = "adapt"
+# column in the dataset where observations of interest are held
+observation_name = "avg_perf_centered"
+
+# creating priors about various traits -- random values at the moment
+#priors = Priors(data_filename="../output_tux2/priors.csv")
+priors = Priors()
+
+# quick 'n dirty code to extract unique traits from sets
+traits = []
+for st in sets:
+    for trait in st:
+        if trait not in traits:
+            traits.append(trait)
+            
+# for each traits we generate priors, using training dataset
+for trait in traits:
+    # go through each level of the trait
+    for level in pd.unique(data_train[trait]):
+        # ...and check the possible actions
+        for a in pd.unique(data_train[data_train[trait] == level][action_name]):
+            # retrieve observation for that action of that level of that trait
+            obss = data_train[(data_train[trait] == level) & (data_train[action_name] == a)][observation_name]
+            # prior: mean of all
+            priors.add(trait, level, {a: np.mean(obss)})
+print("Loaded priors: " + str(priors._priors))
+
 # models and their associated parameters, if any
+# TODO: at the moment action names are fixed
 models = [
     {"model": ModelRandom},
     {"model": ModelFixed, "args": ["noadapt"]},
     {"model": ModelFixed, "args": ["positive"]},
     {"model": ModelFixed, "args": ["negative"]},
     {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive-nopriors"}},
-    #{"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelAdaptive-priors"}}
+    {"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelPriors", "observations_strength": -1}}
 ]
      
 # init random generator
@@ -80,7 +110,7 @@ output = {
 # loop per sets, then subject, then per model
 for st in sets:
     # generating virtual subjects, looking at all combinations of the two traits
-    subjects = VirtualSubjects(data, [st[0], st[1]], action="adapt", observation="avg_perf_centered", random_state=random_state)
+    subjects = VirtualSubjects(data_test, [st[0], st[1]], action=action_name, observation=observation_name, random_state=random_state)
     
     # we should not go forward if virtual subjects lack data
     if not subjects.check():

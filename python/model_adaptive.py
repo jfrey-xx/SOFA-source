@@ -29,7 +29,7 @@ class ModelAdaptive(Model):
         else:
             priors_strength = 1
         if "observations_strength" in kwargs:
-            observations_strength = kwargs["observations_strenght"]
+            observations_strength = kwargs["observations_strength"]
             kwargs.pop("observations_strength")
         else:
             observations_strength = 1
@@ -44,7 +44,7 @@ class ModelAdaptive(Model):
         if priors is not None and priors_strength > 0:
             # priors will be used, init them
             self._initPriors(priors)
-            print(self._priors)
+            print("Looaded priors: " + str(self._priors))
             # update priors with weight, init obs with priors%
             for a in self.getActions():
                 self._obs[a] = self._priors[a]
