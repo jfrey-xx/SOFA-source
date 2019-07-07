@@ -55,15 +55,22 @@ ggplot(aes(x=run, y=observation, color=model), data=datam) +
 
 # Runs that counts
 
+## keep run separated
+
 ```{r}
 # select runs after warm up -- runs idx start at 0, hence little gymnastic
 data_select <- data[data$run >  max(data$run+1) * warm_up_ratio - 1,]
 ```
 
 ```{r}
-ggplot(aes(x=run, y=observation, color=model), data=data_select) +
-    geom_boxplot()+
+ggplot(aes(x=run, y=observation, fill=model), data=data_select) +
+    geom_boxplot(notch=TRUE)+
     facet_grid(set ~ ID_num)
+```
+
+```{r}
+ggplot(aes(x=model, y=observation, fill=model), data=data_select) +
+    geom_boxplot(notch=TRUE)
 ```
 
 ezanova, compare both subjects and models
@@ -89,25 +96,16 @@ lme_velocity = lme(observation ~ model, data=data_select, random = ~1|run)
 anova(lme_velocity)
 
 summary(glht(lme_velocity, linfct=mcp(model = "Tukey")), test = adjusted(type = "fdr"))
-
-
 ```
 
 
-# Do not split subjects
-
-```{r}
-ggplot(aes(x=model, y=observation, color=model), data=data_select) +
-    geom_boxplot()
-```
-
-# Merge by subjects
+## Merge by subjects
 
 ```{r}
 datam_select <- aggregate(. ~ ID + model, data = data_select, mean)
 
-ggplot(aes(x=model, y=observation, color=model), data=datam_select) +
-    geom_boxplot()
+ggplot(aes(x=model, y=observation, fill=model), data=datam_select) +
+    geom_boxplot(notch=TRUE)
 ```
 
 
