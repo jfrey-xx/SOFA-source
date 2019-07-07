@@ -24,7 +24,7 @@ class ModelAdaptive(Model):
         """
         # TODO: less hackish way to get both named parameters and variable parameters in python2
         if "priors_strength" in kwargs:
-            priors_strength = kwargs["prior_strength"]
+            priors_strength = kwargs["priors_strength"]
             kwargs.pop("priors_strength")
         else:
             priors_strength = 1

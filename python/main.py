@@ -26,7 +26,7 @@ output_file = "../output_tux2/models.csv.bz2"
 seed = 42
 
 # how many runs per participants?
-nb_runs = 100
+nb_runs = 24
 
 # loading data
 data = pd.read_csv(data_file)
@@ -61,6 +61,8 @@ observation_name = "avg_perf_centered"
 # creating priors about various traits -- random values at the moment
 #priors = Priors(data_filename="../output_tux2/priors.csv")
 priors = Priors()
+# those will be wrong on purpose
+bad_priors = Priors()
 
 # quick 'n dirty code to extract unique traits from sets
 traits = []
@@ -73,13 +75,27 @@ for st in sets:
 for trait in traits:
     # go through each level of the trait
     for level in pd.unique(data_train[trait]):
-        # ...and check the possible actions
-        for a in pd.unique(data_train[data_train[trait] == level][action_name]):
+        # retrieve all possible actions
+        actions = pd.unique(data_train[data_train[trait] == level][action_name])
+        # holder for these actions' obs
+        actions_obs = np.zeros((len(actions),))
+        for i in range(len(actions)):
+            a = actions[i]
             # retrieve observation for that action of that level of that trait
             obss = data_train[(data_train[trait] == level) & (data_train[action_name] == a)][observation_name]
             # prior: mean of all
-            priors.add(trait, level, {a: np.mean(obss)})
+            actions_obs[i] = np.mean(obss)
+            priors.add(trait, level, {a: actions_obs[i]})
+        
+        # for bad priors, we first sort actions, then revert the observations
+        actions_ordered = actions[np.argsort(actions_obs)]
+        obs_reverse = actions_obs[np.argsort(-actions_obs)]
+        for i in range(len(actions_ordered)):
+            a = actions_ordered[i]
+            bad_priors.add(trait, level, {a: obs_reverse[i]})
+
 print("Loaded priors: " + str(priors._priors))
+print("Loaded *bad* priors: " + str(bad_priors._priors))
 
 # models and their associated parameters, if any
 # TODO: at the moment action names are fixed
@@ -88,8 +104,11 @@ models = [
     {"model": ModelFixed, "args": ["noadapt"]},
     {"model": ModelFixed, "args": ["positive"]},
     {"model": ModelFixed, "args": ["negative"]},
-    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive-nopriors"}},
-    {"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelPriors", "observations_strength": -1}}
+    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive"}},
+    {"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelPriors", "observations_strength": -1}},
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAntiPriors", "observations_strength": -1}},
+    {"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelAdaptive+Priors", "observations_strength": 2, "priors_strength": 10}},
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors", "observations_strength": 2, "priors_strength": 10}},
 ]
      
 # init random generator

@@ -25,7 +25,7 @@ Pre-process
 input_file <- "../output_tux2/models.csv.bz2"
 
 # ration of the runs that are considered as "warm-up". E.g. with 0.9, the last 10% on the runs will be used for stats and comparing models.
-warm_up_ratio = 0.9
+warm_up_ratio = 0.75
 # loading main data
 data <- read.csv(input_file)
 ```
