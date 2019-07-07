@@ -65,27 +65,22 @@ models = [
 # init random generator
 random_state = RandomState(seed)
 
-# to optimize execution init output with lists, will be converted before export to dataframe: set_id, subject_id, model_name, run_number, action_taken, observation
-nb_data = len(sets) * subjects.nb_subjects * len(models) * nb_runs
+#  init output with lists. will be converted before export to dataframe: set_id, subject_id, model_name, run_number, action_taken, observation
+# TODO: try to optimize memory allocation
 output = {
-    "set": ["set"]*nb_data,
-    "ID": ["sub"]*nb_data,
-    "ID_num": [-1]*nb_data,
-    "model": ["NoModel"]*nb_data,
-    "run": [-1]*nb_data,
-    "action": ["noaction"]*nb_data,
-    "observation": [0.0]*nb_data
+    "set": [],
+    "ID": [],
+    "ID_num": [],
+    "model": [],
+    "run": [],
+    "action": [],
+    "observation": []
 }
 
 # loop per sets, then subject, then per model
-k=0
 for st in sets:
-    # TODO: revert both as well for priors
-    trait_explicit = st[0]
-    trait_secret = st[1]
-    
     # generating virtual subjects, looking at all combinations of the two traits
-    subjects = VirtualSubjects(data, trait_explicit, trait_secret, action="adapt", observation="avg_perf_centered", random_state=random_state)
+    subjects = VirtualSubjects(data, [st[0], st[1]], action="adapt", observation="avg_perf_centered", random_state=random_state)
     
     # we should not go forward if virtual subjects lack data
     if not subjects.check():
@@ -114,14 +109,13 @@ for st in sets:
             for r in range(nb_runs):
                 # run model, append result to dataframe
                 action, obs = model.tick()
-                output["action"][k] = action
-                output["observation"][k] = obs
-                output["set"][k] = trait_explicit + "-" + trait_secret
-                output["ID"][k] = subjects.getSubjectName(subject.ID)
-                output["ID_num"][k] = subject.ID
-                output["model"][k] = model.getName()
-                output["run"][k] = r
-                k+=1
+                output["action"].append(action)
+                output["observation"].append(obs)
+                output["set"].append(st[0] + "-" + st[1])
+                output["ID"].append(subjects.getSubjectName(subject.ID))
+                output["ID_num"].append(subject.ID)
+                output["model"].append(model.getName())
+                output["run"].append(r)
            
 # exporting data
 df = pd.DataFrame(output)
