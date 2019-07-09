@@ -144,47 +144,47 @@ output = {
     "observation": []
 }
 
-# loop per sets, then subject, then per model
+# create list of subjects from all the different sets
+subjects = []
 for st in sets:
     # generating virtual subjects, looking at all combinations of the two traits
-    subjects = VirtualSubjects(data_test, [st[0], st[1]], action=action_name, observation=observation_name, random_state=random_state)
-    
+    vs_subjects = VirtualSubjects(data_test, [st[0], st[1]], action=action_name, observation=observation_name, random_state=random_state)
     # we should not go forward if virtual subjects lack data
-    if not subjects.check():
+    if not vs_subjects.check():
         print("WARNING: uncharted areas ahead, virtual subjects do no sastisfy requirements for balanced data, model might crash or give erroneous results.")
+    for i in range(vs_subjects.nb_subjects):
+        subjects.append(vs_subjects[i])
     
-    for i in range(subjects.nb_subjects):
-        subject = subjects[i]
-        print("=== Subject ID %i ===" % subject.ID)
-        print("Infos: " + str(subject._infos))
-        for m in models:
-            # reset seed
-            random_state.seed(seed)
-            # hacking a bit to have variable and parametrizable arguments
-            # minimum set of argument for base class
-            args =  [subject, subjects.getActions()]
-            # adding arguments for this specific model
-            if "args" in m:
-                args = m["args"] + args
-            # same for optional arguments
-            kwargs = {"random_state":random_state}
-            if "kwargs" in m:
-                kwargs.update(m["kwargs"])
-            # retrieve and launch model
-            model_class = m["model"]
-            model = model_class(*args, **kwargs)
-            print("== init model %s ==" % model.getName())
-            
-            for r in range(nb_runs):
-                # run model, append result to dataframe
-                action, obs = model.tick()
-                output["action"].append(action)
-                output["observation"].append(obs)
-                output["set"].append(st[0] + "-" + st[1])
-                output["ID"].append(subjects.getSubjectName(subject.ID))
-                output["ID_num"].append(subject.ID)
-                output["model"].append(model.getName())
-                output["run"].append(r)
+# loop per model, then subject
+for m in models:
+    # new model, reset seed
+    random_state.seed(seed)
+    for subject in subjects:
+        # hacking a bit to have variable and parametrizable arguments
+        # minimum set of argument for base class
+        args = [subject]
+        # adding arguments for this specific model
+        if "args" in m:
+            args = m["args"] + args
+        # same for optional arguments
+        kwargs = {"random_state":random_state}
+        if "kwargs" in m:
+            kwargs.update(m["kwargs"])
+        # retrieve and launch model
+        model_class = m["model"]
+        model = model_class(*args, **kwargs)
+        print("=== model: %s -- subject ID %i (%s)  ===" % (model.getName(), subject.ID, subject.getName()))
+
+        for r in range(nb_runs):
+            # run model, append result to dataframe
+            action, obs = model.tick()
+            output["action"].append(action)
+            output["observation"].append(obs)
+            output["set"].append(subject.getSet())
+            output["ID"].append(subject.getName())
+            output["ID_num"].append(subject.ID)
+            output["model"].append(model.getName())
+            output["run"].append(r)
            
 # exporting data
 df = pd.DataFrame(output)

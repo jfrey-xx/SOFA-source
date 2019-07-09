@@ -48,7 +48,6 @@ class ModelAdaptive(Model):
         if priors is not None and priors_strength > 0:
             # priors will be used, init them
             self._initPriors(priors)
-            print("Looaded priors: " + str(self._priors))
             # update priors with weight, init obs with priors%
             for a in self.getActions():
                 self._obs[a] = self._priors[a]

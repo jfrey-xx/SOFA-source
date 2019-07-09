@@ -59,22 +59,7 @@ class VirtualSubjects():
         """ select one of the subjects """
         assert(ID >= 0 and ID < self.nb_subjects)
         return self._subjects[ID]
-    
-    def getSubjectName(self, ID):
-        """
-        Return a name corresponding to subject ID, built from variables of interest and groups.
-        Note: separate function here because this name sligthly breaks 4th wall with models
-        """
-        assert(ID >= 0 and ID < self.nb_subjects)
-        name = ""
-        if len(self.traits) > 0:
-            name += self.traits[0]
-            for i in range(1, len(self.traits)):
-                name += "-" + self.traits[i]
-            name += "::"
-        name += self._factors[ID]
-        return name
-    
+        
     def getActions(self):
         """
         Return a list of actions (each one coded by a string) that it is posible to take with this dataset.
@@ -138,3 +123,37 @@ class Subject():
         Return a copy of the information about the subject, a dict of traits and their associated level.
         """
         return dict(self._infos)
+        
+    def getActions(self):
+        """
+        Return a list of actions (each one coded by a string) that it is posible to take with this dataset.
+        """
+        actions = pd.unique(self._data.action)
+        return actions
+        
+    def getName(self):
+        """
+        Return a name corresponding traits and group, e.g. "g_extraversion-g_anxiety::low-high"
+        """
+        name = ""     
+        if len(self._infos) > 0:
+            traits = ""
+            groups = ""
+            traits += self._infos.keys()[0]
+            groups += self._infos[self._infos.keys()[0]]
+            for i in range(1, len(self._infos)):
+                traits += "-" + self._infos.keys()[i]
+                groups += "-" + self._infos[self._infos.keys()[i]]
+            name = traits + "::" + groups
+        return name
+        
+    def getSet(self):
+        """
+        Return traits, e.g. "g_extraversion-g_anxiety"
+        """
+        traits = ""
+        if len(self._infos) > 0:
+            traits += self._infos.keys()[0]
+            for i in range(1, len(self._infos)):
+                traits += "-" + self._infos.keys()[i]
+        return traits
