@@ -26,7 +26,7 @@ output_file = "../output_tux2/models.csv.bz2"
 seed = 42
 
 # how many runs per participants?
-nb_runs = 18
+nb_runs =  18
 
 # loading data
 data = pd.read_csv(data_file)
@@ -101,7 +101,6 @@ print("Loaded *bad* priors: " + str(bad_priors._priors))
 observations_default = np.mean(data_train[observation_name])
 
 # models and their associated parameters, if any
-# TODO: at the moment action names are fixed
 models = [
     {"model": ModelRandom},
     {"model": ModelFixed, "args": ["noadapt"]},
@@ -114,6 +113,7 @@ models = [
     {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors", "observations_strength": 2, "priors_strength": 10}}
 ]
 
+# models to test effect of parameters
 #models = [
 #    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors", "observations_strength": 2, "priors_strength": 10}},
 #    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-1", "observations_strength": 2, "priors_strength": 0.1}},
@@ -159,7 +159,7 @@ for st in sets:
         print("Infos: " + str(subject._infos))
         for m in models:
             # reset seed
-            random_state = RandomState(seed)
+            random_state.seed(seed)
             # hacking a bit to have variable and parametrizable arguments
             # minimum set of argument for base class
             args =  [subject, subjects.getActions()]
