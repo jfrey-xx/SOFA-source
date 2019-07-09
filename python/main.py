@@ -19,15 +19,15 @@ from priors import Priors
 data_file = "../output_tux2/fusion.csv"
 
 # where output should be saved to -- change export line at the end of the file to match compression filename
-output_file = "../output_tux2/models.csv.bz2"
-#output_file = "../output_tux2/models_params.csv.bz2"
+#output_file = "../output_tux2/models.csv.bz2"
+output_file = "../output_tux2/models_big.csv.bz2"
 
 # each seed will correspond to an iteration
 master_seed = 42
 nb_seeds = 20
 
 # how many runs per participants?
-nb_runs = 18 # 100
+nb_runs = 100 # 18
 
 # loading data
 data = pd.read_csv(data_file)
@@ -111,25 +111,33 @@ models = [
     {"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelPriors", "observations_strength": -1, "priors_strength": 1000}},
     {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAntiPriors", "observations_strength": -1, "priors_strength": 1000}},
     {"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelAdaptive+Priors", "observations_strength": 2, "priors_strength": 10}},
-    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors", "observations_strength": 2, "priors_strength": 10}}
-]
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors", "observations_strength": 2, "priors_strength": 10}},
+#]
 
 # models to test effect of parameters
 #models = [
-#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-10", "observations_strength": 2, "priors_strength": 10}},
-#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-0.1", "observations_strength": 2, "priors_strength": 0.1}},
-#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-100", "observations_strength": 2, "priors_strength": 100}},
-#
-#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-0.5", "observations_strength": 0.5, "priors_strength": 10}},
-#   {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-2", "observations_strength": 2, "priors_strength": 10}},
-#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-4", "observations_strength": 4, "priors_strength": 10}},
-#    
-#    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-0.5", "observations_strength": 0.5, "observations_default": observations_default}},
-#    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-2", "observations_strength": 2, "observations_default": observations_default}},
-#    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-4", "observations_strength": 4, "observations_default": observations_default}},
-#
-#]
-#     
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-10", "observations_strength": 2, "priors_strength": 10}},
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-0.1", "observations_strength": 2, "priors_strength": 0.1}},
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-100", "observations_strength": 2, "priors_strength": 100}},
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-50", "observations_strength": 2, "priors_strength": 50}},
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-200", "observations_strength": 2, "priors_strength": 200}},
+
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-0.25", "observations_strength": 0.25, "priors_strength": 10}},
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-0.5", "observations_strength": 0.5, "priors_strength": 10}},
+   {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-1", "observations_strength": 1, "priors_strength": 10}},
+   {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-2", "observations_strength": 2, "priors_strength": 10}},
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-4", "observations_strength": 4, "priors_strength": 10}},
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-8", "observations_strength": 8, "priors_strength": 10}},
+
+    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-0.25", "observations_strength": 0.25, "observations_default": observations_default}},
+    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-0.5", "observations_strength": 0.5, "observations_default": observations_default}},
+    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-1", "observations_strength": 1, "observations_default": observations_default}},
+    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-2", "observations_strength": 2, "observations_default": observations_default}},
+    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-4", "observations_strength": 4, "observations_default": observations_default}},
+    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-8", "observations_strength": 8, "observations_default": observations_default}},
+
+]
+     
 # init random generator -- will be reset before running a new model on a new subject
 random_state = RandomState(master_seed)
 

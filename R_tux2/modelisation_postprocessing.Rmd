@@ -20,119 +20,124 @@ library(multcomp) # post-hoc with lme
 Pre-process
 
 ```{r}
-
 # will output data and groups there
-input_file <- "../output_tux2/models.csv.bz2"
-
-# ration of the runs that are considered as "warm-up". E.g. with 0.9, the last 10% on the runs will be used for stats and comparing models. With 18 runs and 2./3, runs > 12, i.e. 6 last, will be retained
-warm_up_ratio = 2./3
+input_file <- "../output_tux2/models_big.csv.bz2"
 # loading main data
 data <- read.csv(input_file)
 
+# mean across seeds
+datam <- aggregate(. ~ ID + model + run, data = data, mean)
 ```
 
 
-# Global plot
+# Models of interest
+
+In "ecological" settings, keep first 36 runs ("6" sessions).
 
 ```{r}
-ggplot(aes(x=run, y=observation, color=model, fill=model), data=data) +
-    #geom_point()+
-    geom_smooth(method="loess") +
-    facet_grid(set ~ ID_num)
+# prune runs
+datae <- data[data$run < 36,]
+# prune models
+datae <- datae[which(datae$model %in% c("ModelRandom", "ModelFixed-noadapt", "ModelFixed-positive", "ModelFixed-negative", "ModelAdaptive", "ModelPriors", "ModelAntiPriors", "ModelAdaptive+Priors", "ModelAdaptive+AntiPriors")),]
+datae$model <- factor(datae$model)
+
+# mean across seeds
+dataem <- aggregate(. ~ ID + model + run, data = datae, mean)
 ```
 
 ## over runs, mean across subjects
 
 ```{r}
-datam <- aggregate(. ~ ID + model + run, data = data, mean)
-ggplot(aes(x=run, y=observation, color=model, fill=model), data=datam) +
-    #geom_point()+
-    geom_smooth(method="loess")
     
-ggplot(aes(x=run, y=observation, color=model), data=datam) +
+ggplot(aes(x=run, y=observation, color=model), data=dataem) +
     geom_smooth(method="loess")
 
 ```
 
-# Runs that counts
-
-## keep run separated
+## plot per subject
 
 ```{r}
-# select runs after warm up -- runs idx start at 0, hence little gymnastic
-data_select <- data[data$run >  max(data$run+1) * warm_up_ratio - 1,]
+for (s in unique(dataes$ID)) {
+    data_sub <- dataes[dataem$ID == s,]
+    sub_plot <- ggplot(aes(x=run, y=observation, color=model), data=data_sub) +
+        geom_smooth(method="loess") +
+        ggtitle(as.character(s))
+    print(sub_plot)
+}
 ```
+
+## Study sessions
 
 ```{r}
-ggplot(aes(x=run, y=observation, fill=model), data=data_select) +
-    geom_boxplot(notch=TRUE)+
-    facet_grid(set ~ ID_num)
+# Merge by subjects, keep separate data for each seed.
+study_models <- function(dat, runs) {
+    dat <- dat[which(dat$run %in% runs),]
+    datm <- aggregate(. ~ ID + model + seed, data = dat, mean)
+
+    bx_plot <- ggplot(aes(x=model, y=observation, fill=model), data=datm) +
+        geom_boxplot(notch=TRUE)
+    print(bx_plot)
+    
+    # run anova
+    rt_anova = ezANOVA(
+        data = datm,
+        dv = .(observation),
+        wid = .(ID),
+        within = .(model)
+    )
+    print(rt_anova)
+    
+    # lmer to handle repeated measures (within-subject experimental plan) with post-hoc test.
+    lme_model = lme(observation ~ model, data=datm, random = ~1|ID)
+    anova(lme_model)
+    summary(glht(lme_model, linfct=mcp(model = "Tukey")), test = adjusted(type = "fdr"))
+}
 ```
+
+### Early runs
 
 ```{r}
-ggplot(aes(x=model, y=observation, fill=model), data=data_select) +
-    geom_boxplot(notch=TRUE)
+study_models(datae, 0:5)
 ```
 
-ezanova, compare both subjects and models
+### Mid-runs
 
 ```{r}
-rt_anova = ezANOVA(
-    data = data_select,
-    dv = .(observation),
-    wid = .(ID), # trick to compare ID and models
-    within = .(model)
-)
-
-print(rt_anova)
+study_models(datae, 12:17)
 ```
 
-
-lmer/post-hoc
-
-To handle repeated measures (within-subject experimental plan) with post-hoc test.
+### late runs
 
 ```{r}
-lme_velocity = lme(observation ~ model, data=data_select, random = ~1|run)
-anova(lme_velocity)
-
-summary(glht(lme_velocity, linfct=mcp(model = "Tukey")), test = adjusted(type = "fdr"))
+study_models(datae, 30:35)
 ```
 
+# params
 
-## Merge by subjects
+## observation strength, anti priors
 
 ```{r}
-datam_select <- aggregate(. ~ ID + model + seed, data = data_select, mean)
 
-ggplot(aes(x=model, y=observation, fill=model), data=datam_select) +
-    geom_boxplot(notch=TRUE)
+datam_params_obs_anti <- datam[which(datam$model %in% c("ModelAdaptive+AntiPriors_obs-0.25", "ModelAdaptive+AntiPriors_obs-0.5", "ModelAdaptive+AntiPriors_obs-1", "ModelAdaptive+AntiPriors_obs-2", "ModelAdaptive+AntiPriors_obs-4", "ModelAdaptive+AntiPriors_obs-8")),]
+
+ggplot(aes(x=run, y=observation, color=model), data=datam_params_obs_anti) +
+    geom_smooth(method="loess")
 ```
 
-
-ezanova
+## observation strength, no priors
 
 ```{r}
-rt_anova = ezANOVA(
-    data = datam_select,
-    dv = .(observation),
-    wid = .(ID),
-    within = .(model)
-)
 
-print(rt_anova)
-
+datam_params_obs <- datam[which(datam$model %in% c("ModelAdaptive_obs-0.25", "ModelAdaptive_obs-0.5", "ModelAdaptive_obs-1", "ModelAdaptive_obs-2", "ModelAdaptive_obs-4", "ModelAdaptive_obs-8")),]
+    
+ggplot(aes(x=run, y=observation, color=model), data=datam_params_obs) +
+    geom_smooth(method="loess")
 ```
 
-lmer/post-hoc
-
-To handle repeated measures (within-subject experimental plan) with post-hoc test.
+## (anti) priors strength
 
 ```{r}
-lme_velocity = lme(observation ~ model, data=datam_select, random = ~1|ID)
-anova(lme_velocity)
 
-summary(glht(lme_velocity, linfct=mcp(model = "Tukey")), test = adjusted(type = "fdr"))
+datam_params_priors_anti <- datam[which(datam$model %in% c("ModelAdaptive+AntiPriors_priors-0.1", "ModelAdaptive+AntiPriors_priors-10", "ModelAdaptive+AntiPriors_priors-50", "ModelAdaptive+AntiPriors_priors-100", "ModelAdaptive+AntiPriors_priors-200")),]
+
 ```
-
-
