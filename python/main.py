@@ -19,14 +19,15 @@ from priors import Priors
 data_file = "../output_tux2/fusion.csv"
 
 # where output should be saved to -- change export line at the end of the file to match compression filename
-#output_file = "../output_tux2/models.csv"
 output_file = "../output_tux2/models.csv.bz2"
+#output_file = "../output_tux2/models_params.csv.bz2"
 
-# seed used by the various random generators, useful for reproducibility, None to disable
-seed = 42
+# each seed will correspond to an iteration
+master_seed = 42
+nb_seeds = 20
 
 # how many runs per participants?
-nb_runs =  18
+nb_runs = 18 # 100
 
 # loading data
 data = pd.read_csv(data_file)
@@ -115,26 +116,27 @@ models = [
 
 # models to test effect of parameters
 #models = [
-#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors", "observations_strength": 2, "priors_strength": 10}},
-#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-1", "observations_strength": 2, "priors_strength": 0.1}},
+#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-10", "observations_strength": 2, "priors_strength": 10}},
+#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-0.1", "observations_strength": 2, "priors_strength": 0.1}},
 #    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-100", "observations_strength": 2, "priors_strength": 100}},
 #
-#
-#    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-2", "observations_strength": 2, "observations_default": observations_default}},
-#    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-1", "observations_strength": 1, "observations_default": observations_default}},
-#    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-20", "observations_strength": 20, "observations_default": observations_default}},
-#
-#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-1", "observations_strength": 1, "priors_strength": 10}},
+#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-0.5", "observations_strength": 0.5, "priors_strength": 10}},
 #   {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-2", "observations_strength": 2, "priors_strength": 10}},
-#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-20", "observations_strength": 20, "priors_strength": 10}}
+#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-4", "observations_strength": 4, "priors_strength": 10}},
+#    
+#    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-0.5", "observations_strength": 0.5, "observations_default": observations_default}},
+#    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-2", "observations_strength": 2, "observations_default": observations_default}},
+#    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-4", "observations_strength": 4, "observations_default": observations_default}},
+#
 #]
-     
+#     
 # init random generator -- will be reset before running a new model on a new subject
-random_state = RandomState(seed)
+random_state = RandomState(master_seed)
 
 #  init output with lists. will be converted before export to dataframe: set_id, subject_id, model_name, run_number, action_taken, observation
 # TODO: try to optimize memory allocation
 output = {
+    "seed": [],
     "set": [],
     "ID": [],
     "ID_num": [],
@@ -155,36 +157,40 @@ for st in sets:
     for i in range(vs_subjects.nb_subjects):
         subjects.append(vs_subjects[i])
     
-# loop per model, then subject
-for m in models:
-    # new model, reset seed
-    random_state.seed(seed)
-    for subject in subjects:
-        # hacking a bit to have variable and parametrizable arguments
-        # minimum set of argument for base class
-        args = [subject]
-        # adding arguments for this specific model
-        if "args" in m:
-            args = m["args"] + args
-        # same for optional arguments
-        kwargs = {"random_state":random_state}
-        if "kwargs" in m:
-            kwargs.update(m["kwargs"])
-        # retrieve and launch model
-        model_class = m["model"]
-        model = model_class(*args, **kwargs)
-        print("=== model: %s -- subject ID %i (%s)  ===" % (model.getName(), subject.ID, subject.getName()))
+# loop per seed, per model, then subject
+for s in range(nb_seeds):
+    seed = master_seed + s
+    for m in models:
+        # new model, reset seed
+        random_state.seed(seed)
+        for subject in subjects:
+            # hacking a bit to have variable and parametrizable arguments
+            # minimum set of argument for base class
+            args = [subject]
+            # adding arguments for this specific model
+            if "args" in m:
+                args = m["args"] + args
+            # same for optional arguments
+            kwargs = {"random_state":random_state}
+            if "kwargs" in m:
+                kwargs.update(m["kwargs"])
+            # retrieve and launch model
+            model_class = m["model"]
+            model = model_class(*args, **kwargs)
+            print("=== seed %i -- model: %s -- subject ID %i (%s)  ===" % (s, model.getName(), subject.ID, subject.getName()))
+    
+            for r in range(nb_runs):
+                # run model, append result to dataframe
+                action, obs = model.tick()
+                output["action"].append(action)
+                output["observation"].append(obs)
+                output["set"].append(subject.getSet())
+                output["ID"].append(subject.getName())
+                output["ID_num"].append(subject.ID)
+                output["model"].append(model.getName())
+                output["run"].append(r)
+                output["seed"].append(seed)
 
-        for r in range(nb_runs):
-            # run model, append result to dataframe
-            action, obs = model.tick()
-            output["action"].append(action)
-            output["observation"].append(obs)
-            output["set"].append(subject.getSet())
-            output["ID"].append(subject.getName())
-            output["ID_num"].append(subject.ID)
-            output["model"].append(model.getName())
-            output["run"].append(r)
            
 # exporting data
 df = pd.DataFrame(output)

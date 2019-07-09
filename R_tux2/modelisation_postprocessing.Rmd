@@ -28,6 +28,7 @@ input_file <- "../output_tux2/models.csv.bz2"
 warm_up_ratio = 2./3
 # loading main data
 data <- read.csv(input_file)
+
 ```
 
 
@@ -102,7 +103,7 @@ summary(glht(lme_velocity, linfct=mcp(model = "Tukey")), test = adjusted(type = 
 ## Merge by subjects
 
 ```{r}
-datam_select <- aggregate(. ~ ID + model, data = data_select, mean)
+datam_select <- aggregate(. ~ ID + model + seed, data = data_select, mean)
 
 ggplot(aes(x=model, y=observation, fill=model), data=datam_select) +
     geom_boxplot(notch=TRUE)
@@ -120,6 +121,7 @@ rt_anova = ezANOVA(
 )
 
 print(rt_anova)
+
 ```
 
 lmer/post-hoc
@@ -132,3 +134,5 @@ anova(lme_velocity)
 
 summary(glht(lme_velocity, linfct=mcp(model = "Tukey")), test = adjusted(type = "fdr"))
 ```
+
+
