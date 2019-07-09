@@ -97,6 +97,9 @@ for trait in traits:
 print("Loaded priors: " + str(priors._priors))
 print("Loaded *bad* priors: " + str(bad_priors._priors))
 
+# default value for observations if we don't have priors: the grand mean of the first session
+observations_default = np.mean(data_train[observation_name])
+
 # models and their associated parameters, if any
 # TODO: at the moment action names are fixed
 models = [
@@ -104,14 +107,29 @@ models = [
     {"model": ModelFixed, "args": ["noadapt"]},
     {"model": ModelFixed, "args": ["positive"]},
     {"model": ModelFixed, "args": ["negative"]},
-    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive", "observations_strength": 2}},
+    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive", "observations_strength": 2, "observations_default": observations_default}},
     {"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelPriors", "observations_strength": -1, "priors_strength": 1000}},
     {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAntiPriors", "observations_strength": -1, "priors_strength": 1000}},
     {"model": ModelAdaptive, "args": [priors], "kwargs": {"name": "ModelAdaptive+Priors", "observations_strength": 2, "priors_strength": 10}},
-    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors", "observations_strength": 2, "priors_strength": 10}},
+    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors", "observations_strength": 2, "priors_strength": 10}}
 ]
+
+#models = [
+#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors", "observations_strength": 2, "priors_strength": 10}},
+#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-1", "observations_strength": 2, "priors_strength": 0.1}},
+#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_priors-100", "observations_strength": 2, "priors_strength": 100}},
+#
+#
+#    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-2", "observations_strength": 2, "observations_default": observations_default}},
+#    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-1", "observations_strength": 1, "observations_default": observations_default}},
+#    {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-20", "observations_strength": 20, "observations_default": observations_default}},
+#
+#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-1", "observations_strength": 1, "priors_strength": 10}},
+#   {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-2", "observations_strength": 2, "priors_strength": 10}},
+#    {"model": ModelAdaptive, "args": [bad_priors], "kwargs": {"name": "ModelAdaptive+AntiPriors_obs-20", "observations_strength": 20, "priors_strength": 10}}
+#]
      
-# init random generator
+# init random generator -- will be reset before running a new model on a new subject
 random_state = RandomState(seed)
 
 #  init output with lists. will be converted before export to dataframe: set_id, subject_id, model_name, run_number, action_taken, observation
@@ -140,6 +158,8 @@ for st in sets:
         print("=== Subject ID %i ===" % subject.ID)
         print("Infos: " + str(subject._infos))
         for m in models:
+            # reset seed
+            random_state = RandomState(seed)
             # hacking a bit to have variable and parametrizable arguments
             # minimum set of argument for base class
             args =  [subject, subjects.getActions()]
