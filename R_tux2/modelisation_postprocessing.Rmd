@@ -42,6 +42,9 @@ datae <- data[data$run < 36,]
 # prune models
 datae <- datae[which(datae$model %in% c("ModelRandom", "ModelFixed-noadapt", "ModelFixed-positive", "ModelFixed-negative", "ModelAdaptive", "ModelPriors", "ModelAntiPriors", "ModelAdaptive+Priors", "ModelAdaptive+AntiPriors")),]
 datae$model <- factor(datae$model)
+# tuning model name
+levels(datae$model)[levels(datae$model)=="ModelFixed-noadapt"] <- "ModelFixed-nobias"
+
 
 # mean across seeds
 dataem <- aggregate(. ~ ID + model + run, data = datae, mean)
@@ -60,8 +63,8 @@ ggplot(aes(x=run, y=observation, color=model), data=dataem) +
 ## plot per subject
 
 ```{r}
-for (s in unique(dataes$ID)) {
-    data_sub <- dataes[dataem$ID == s,]
+for (s in unique(dataem$ID)) {
+    data_sub <- dataem[dataem$ID == s,]
     sub_plot <- ggplot(aes(x=run, y=observation, color=model), data=data_sub) +
         geom_smooth(method="loess") +
         ggtitle(as.character(s)) +
