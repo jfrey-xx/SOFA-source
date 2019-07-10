@@ -16,6 +16,7 @@ library(ez)
 library(nlme) # another version of anova
 library(multcomp) # post-hoc with lme
 library(ggsignif) # show significance on boxplots
+library(psych) # describe by
 ```
 
 Pre-process
@@ -51,7 +52,8 @@ dataem <- aggregate(. ~ ID + model + run, data = datae, mean)
 ```{r}
     
 ggplot(aes(x=run, y=observation, color=model), data=dataem) +
-    geom_smooth(method="loess")
+    geom_smooth(method="loess") +
+    ylab("Average Perf Centered") +
 
 ```
 
@@ -62,7 +64,8 @@ for (s in unique(dataes$ID)) {
     data_sub <- dataes[dataem$ID == s,]
     sub_plot <- ggplot(aes(x=run, y=observation, color=model), data=data_sub) +
         geom_smooth(method="loess") +
-        ggtitle(as.character(s))
+        ggtitle(as.character(s)) +
+        ylab("Average Perf Centered")
     print(sub_plot)
 }
 ```
@@ -114,7 +117,7 @@ study_models <- function(dat, runs, plot_title, plot_sig=TRUE) {
     } else {
         # other way around: only ns
         comp <- comp[vals >= 0.05]
-        vals_symbols <- rep("ns", length(comp_ns))
+        vals_symbols <- rep("ns", length(comp))
     }
     
     bx_plot <-
@@ -125,11 +128,13 @@ study_models <- function(dat, runs, plot_title, plot_sig=TRUE) {
         axis.text.y = element_text(size = 12),
         axis.title.x = element_blank(),
         plot.title = element_text(hjust = 0.5)) +
-        ylab("Averaged Perf Centered") +
+        ylab("Average Perf Centered") +
         guides(fill=FALSE) +
         ggtitle(plot_title) +
         geom_signif(comparisons=comp, annotations=vals_symbols, step_increase=0.08)
     print(bx_plot)
+    
+    describeBy(datm$observation, datm$model)
 }
 ```
 
@@ -142,7 +147,7 @@ study_models(datae, 0:5, "Session 1", plot_sig=FALSE)
 ### Mid-runs
 
 ```{r}
-study_models(datae, 12:17, "Sesison 3", plot_sig=FALSE)
+study_models(datae, 12:17, "Session 3", plot_sig=FALSE)
 ```
 
 ### late runs
@@ -160,7 +165,8 @@ study_models(datae, 30:35, "Session 6", plot_sig=FALSE)
 datam_params_obs_anti <- datam[which(datam$model %in% c("ModelAdaptive+AntiPriors_obs-0.25", "ModelAdaptive+AntiPriors_obs-0.5", "ModelAdaptive+AntiPriors_obs-1", "ModelAdaptive+AntiPriors_obs-2", "ModelAdaptive+AntiPriors_obs-4", "ModelAdaptive+AntiPriors_obs-8")),]
 
 ggplot(aes(x=run, y=observation, color=model), data=datam_params_obs_anti) +
-    geom_smooth(method="loess")
+    geom_smooth(method="loess") +
+    ylab("Average Perf Centered")
 ```
 
 ## observation strength, no priors
@@ -170,7 +176,8 @@ ggplot(aes(x=run, y=observation, color=model), data=datam_params_obs_anti) +
 datam_params_obs <- datam[which(datam$model %in% c("ModelAdaptive_obs-0.25", "ModelAdaptive_obs-0.5", "ModelAdaptive_obs-1", "ModelAdaptive_obs-2", "ModelAdaptive_obs-4", "ModelAdaptive_obs-8")),]
     
 ggplot(aes(x=run, y=observation, color=model), data=datam_params_obs) +
-    geom_smooth(method="loess")
+    geom_smooth(method="loess") +
+    ylab("Average Perf Centered")
 ```
 
 ## (anti) priors strength
@@ -180,5 +187,6 @@ ggplot(aes(x=run, y=observation, color=model), data=datam_params_obs) +
 datam_params_priors_anti <- datam[which(datam$model %in% c("ModelAdaptive+AntiPriors_priors-0.1", "ModelAdaptive+AntiPriors_priors-10", "ModelAdaptive+AntiPriors_priors-50", "ModelAdaptive+AntiPriors_priors-100", "ModelAdaptive+AntiPriors_priors-200")),]
 
 ggplot(aes(x=run, y=observation, color=model), data=datam_params_priors_anti) +
-    geom_smooth(method="loess")
+    geom_smooth(method="loess") +
+    ylab("Average Perf Centered")
 ```
