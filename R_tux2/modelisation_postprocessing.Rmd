@@ -15,6 +15,7 @@ library(ggplot2)
 library(ez)
 library(nlme) # another version of anova
 library(multcomp) # post-hoc with lme
+library(ggsignif) # show significance on boxplots
 ```
 
 Pre-process
@@ -70,13 +71,10 @@ for (s in unique(dataes$ID)) {
 
 ```{r}
 # Merge by subjects, keep separate data for each seed.
-study_models <- function(dat, runs) {
+# plot_sig: if TRUE, will add sig levels on boxplot. If FALSE, will add *non-significance* instead.
+study_models <- function(dat, runs, plot_title, plot_sig=TRUE) {
     dat <- dat[which(dat$run %in% runs),]
     datm <- aggregate(. ~ ID + model + seed, data = dat, mean)
-
-    bx_plot <- ggplot(aes(x=model, y=observation, fill=model), data=datm) +
-        geom_boxplot(notch=TRUE)
-    print(bx_plot)
     
     # run anova
     rt_anova = ezANOVA(
@@ -90,26 +88,67 @@ study_models <- function(dat, runs) {
     # lmer to handle repeated measures (within-subject experimental plan) with post-hoc test.
     lme_model = lme(observation ~ model, data=datm, random = ~1|ID)
     anova(lme_model)
-    summary(glht(lme_model, linfct=mcp(model = "Tukey")), test = adjusted(type = "fdr"))
+    pt <- summary(glht(lme_model, linfct=mcp(model = "Tukey")), test = adjusted(type = "fdr"))
+    print(pt)
+    
+    # now retrieve results
+    pvals <- pt[["test"]][["pvalues"]]
+    # holder for comparisons two by two and associated p values
+    comp <- list()
+    vals <- c()
+    for (i in 1:length(pvals)) {
+        p <- pvals[i]
+        # retrieve pairs of model from format "Model1 - Model2"
+        sp <- strsplit(names(p), " - ")
+        comp[[i]] <- c(sp[[1]][1], sp[[1]][2])
+        vals <- c(vals, p[[1]])
+    }
+    
+    if (plot_sig) {
+        # get symbols from p values
+        vals_symbols <- rep("", length(vals))
+        vals_symbols[vals < 0.1] <- "."
+        vals_symbols[vals < 0.05] <- "*"
+        vals_symbols[vals < 0.01] <- "**"
+        vals_symbols[vals < 0.001] <- "***"
+    } else {
+        # other way around: only ns
+        comp <- comp[vals >= 0.05]
+        vals_symbols <- rep("ns", length(comp_ns))
+    }
+    
+    bx_plot <-
+    ggplot(aes(x=reorder(model, observation, FUN = median), y=observation, fill=model), data=datm) +
+        geom_boxplot(notch=TRUE) +
+        theme(
+        axis.text.x = element_text(angle = 45, vjust = 1,  size = 12, hjust = 1),
+        axis.text.y = element_text(size = 12),
+        axis.title.x = element_blank(),
+        plot.title = element_text(hjust = 0.5)) +
+        ylab("Averaged Perf Centered") +
+        guides(fill=FALSE) +
+        ggtitle(plot_title) +
+        geom_signif(comparisons=comp, annotations=vals_symbols, step_increase=0.08)
+    print(bx_plot)
 }
 ```
 
 ### Early runs
 
 ```{r}
-study_models(datae, 0:5)
+study_models(datae, 0:5, "Session 1", plot_sig=FALSE)
 ```
 
 ### Mid-runs
 
 ```{r}
-study_models(datae, 12:17)
+study_models(datae, 12:17, "Sesison 3", plot_sig=FALSE)
 ```
 
 ### late runs
 
 ```{r}
-study_models(datae, 30:35)
+study_models(datae, 30:35, "Session 6", plot_sig=FALSE)
 ```
 
 # params
@@ -140,4 +179,6 @@ ggplot(aes(x=run, y=observation, color=model), data=datam_params_obs) +
 
 datam_params_priors_anti <- datam[which(datam$model %in% c("ModelAdaptive+AntiPriors_priors-0.1", "ModelAdaptive+AntiPriors_priors-10", "ModelAdaptive+AntiPriors_priors-50", "ModelAdaptive+AntiPriors_priors-100", "ModelAdaptive+AntiPriors_priors-200")),]
 
+ggplot(aes(x=run, y=observation, color=model), data=datam_params_priors_anti) +
+    geom_smooth(method="loess")
 ```
