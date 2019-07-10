@@ -53,7 +53,7 @@ dataem <- aggregate(. ~ ID + model + run, data = datae, mean)
     
 ggplot(aes(x=run, y=observation, color=model), data=dataem) +
     geom_smooth(method="loess") +
-    ylab("Average Perf Centered") +
+    ylab("Average Perf Centered")
 
 ```
 
