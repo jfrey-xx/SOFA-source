@@ -60,6 +60,20 @@ ggplot(aes(x=run, y=observation, color=model), data=dataem) +
 
 ```
 
+### selected plot
+
+```{r}
+
+# prune models
+datae_select <- datae[which(datae$model %in% c("ModelRandom", "ModelAdaptive", "ModelPriors", "ModelAdaptive+Priors", "ModelAdaptive+AntiPriors")),]
+dataem_select <- aggregate(. ~ ID + model + run, data = datae_select, mean)
+
+ggplot(aes(x=run, y=observation, color=model), data=dataem_select) +
+    geom_smooth(method="loess") +
+    ylab("Average Perf Centered")
+    
+```
+
 ## plot per subject
 
 ```{r}
