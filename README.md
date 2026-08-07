@@ -1,0 +1,35 @@
+
+# SOFA: Softmax Optimized Feedback Adaptation
+
+## Description
+
+This repository contains the source of SOFA, a model aimed at improving brain-computer interfaces (BCIs) by automatically selecting parameters best suited to each run.
+
+The objective was to create a model simple to understand, implement and tune, yet efficient enough to improve BCIs over sparse data.
+
+The model records observations, i.e. past choices and their (averaged) associated outcomes. The model can also be provided with priors, if there exist data about a participant and the most likely outcomes -- for example if there exist a correlation between personality traits and difficulty selection.
+
+
+The more evidence toward a positive outcome, the more likely the action leading to said outcome will be selected. To do so, a softmax function is used to translate knowledge (observations and/or priors) into probabilistic actions. 
+
+The model possesses only two parameters. The first parameter is weight of the priors, a coefficient applied before softmax. The second parameter is the weight of the observations, a coefficient applied to observations that will increase by that much over time. The reasoning is that the more observations the model gathers, the more trustful it becomes in them ; this is akin to a exploration / exploitation ratio.
+
+## Implementation
+
+The model is implemented in python, as a `ModelAdaptative` class (`python/model_adaptive.py`). A `Model` abstraction class (`python/model.py`) is used to facilitate the comparisons with other models.
+
+To run and test the model with default dataset, simply run `python/main.py` -- tested with python 2.7 and python 3.12. The required python packages are listed in the `python/requirements.txt` file.
+
+## Evaluation
+
+To test the model, simulations are performed on data extracted from [Mladenovic et al., Towards Identifying Optimal Biased Feedback for Various User States and Traits in Motor Imagery BCI, IEEE Trans Biomed Eng. 2022 Mar;69(3):1101-1110. doi: 10.1109/TBME.2021.3113854. Epub 2022 Feb 18.](https://doi.org/10.1109/tbme.2021.3113854), and gathered in `data/fusion.csv` file.
+
+In this experiment a biased feedback was implemented: the task could be made easier or harder. The resulting BCI performance was compared across three groups (either positive, negative or neutral bias). It was shown that some personality traits could predict which bias was best suited to participants.
+
+We simulated how the SOFA model would behave if it was used to select the bias from run to run, attempting to automatically select the bias that would yield the best performance for each participant -- here using an "archetype" of a participant, matching traits over the three groups. 
+ 
+The experiment comprised two sessions. The first session was used to create priors (here links between personality traits and best suited bias), the second was used as the test set
+
+The adaptive model (SOFA) was compared against a random model (random selection of the bias each run) and fixed models (same bias always selected). The behavior of adaptive model was tested depending if priors were given or not, if said priors were purposely misleading or not, and if observations were used or not.
+
+The output of the simulations were recorded in `data/models_big.csv.bz2` and R was used to process the data (entry point `R/main.R`).
