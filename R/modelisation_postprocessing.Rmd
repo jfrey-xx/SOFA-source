@@ -23,7 +23,7 @@ Pre-process
 
 ```{r}
 # will output data and groups there
-input_file <- "../output_tux2/models_big.csv.bz2"
+input_file <- "../data/models_big.csv.bz2"
 # loading main data
 data <- read.csv(input_file)
 
