@@ -17,7 +17,7 @@ class ModelAdaptive(Model):
     
     def __init__(self, priors, *args, **kwargs):  # used: priors_strength=1, observations_strength=1
         """
-        priors: Prior object, will fetch frmom it expected mean outcome for each action. If no given priors, will defalut to same proba for all actions for the first observations. Init will fail if there is no prior for each trait/level/action of the subject. Note: average priors among actions if several of them are available.
+        priors: Prior object, will fetch from it expected mean outcome for each action. If no given priors, will defalut to same proba for all actions for the first observations. Init will fail if there is no prior for each trait/level/action of the subject. Note: average priors among actions if several of them are available.
         optional parameters:
             priors_strength=1: positive float, up to which point the priors will take precedence over observations. 0: disable priors, init with same proba for all actions -- or with observations_default if given
             observations_strength=1: float: positive: with each iteration the action with highest outcome will be more likely to be picked. 0: observation will have the same weight all along. -1: disable observations.
