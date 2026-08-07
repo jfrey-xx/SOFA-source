@@ -1,0 +1,10 @@
+
+# leftovers from desktop
+*.directory
+
+# leftovers from python
+*.pyc
+__pycache__
+
+# leftovers from failed rmarkdown
+*.png
