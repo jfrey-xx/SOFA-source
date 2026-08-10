@@ -6,6 +6,7 @@
 import pandas as pd # your data frame in R
 import numpy as np
 from numpy.random import RandomState # used as random genererator
+from collections import OrderedDict
 
 from subjects import VirtualSubjects
 from model_random import ModelRandom
@@ -137,22 +138,23 @@ models = [
     {"model": ModelAdaptive, "args": [None], "kwargs": {"name": "ModelAdaptive_obs-8", "observations_strength": 8, "observations_default": observations_default}},
 
 ]
-     
+
 # init random generator -- will be reset before running a new model on a new subject
 random_state = RandomState(master_seed)
 
-#  init output with lists. will be converted before export to dataframe: set_id, subject_id, model_name, run_number, action_taken, observation
+# init output with lists. will be converted before export to dataframe: set_id, subject_id, model_name, run_number, action_taken, observation
+# OrderedDict to guarantee output columns in this order
 # TODO: try to optimize memory allocation
-output = {
-    "seed": [],
-    "set": [],
+output = OrderedDict({
     "ID": [],
     "ID_num": [],
-    "model": [],
-    "run": [],
     "action": [],
-    "observation": []
-}
+    "model": [],
+    "observation": [],
+    "run": [],
+    "seed": [],
+    "set": []
+})
 
 # create list of subjects from all the different sets
 subjects = []
