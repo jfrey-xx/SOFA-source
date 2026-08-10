@@ -37,6 +37,7 @@ data_train = pd.DataFrame(data[data['session'] == 1])
 data_test = pd.DataFrame(data[data['session'] == 2])
 
 # generate various sets of virtual subjects using combinations of explicit/secret traits.
+# Note: changing set order will affect virtual subject order and observations will differ due to randomness
 # TODO: handle more than one traits for each category
 sets = [
     ["g_calib_reference", "g_extraversion"],
