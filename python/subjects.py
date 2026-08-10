@@ -3,6 +3,8 @@
 # CLasses to handle subjects
 
 import pandas as pd
+from collections import OrderedDict
+
 
 class VirtualSubjects():
     """
@@ -46,7 +48,7 @@ class VirtualSubjects():
             # data for this virtual subject
             dat = self._data[self._data.factor == f]
             # build visible infos for subject -- only from the trait_explicit at the moment, consider that we only have one unique value
-            infos = {}
+            infos = OrderedDict()
             for t in traits:
                 infos.update({t: pd.unique(self._data[self._data.factor == f][t])[0]})            
             # keep only what is necessary
@@ -94,11 +96,11 @@ class Subject():
     Helper class to handle actions and observations related to a (virtual) subject
     """
     
-    def __init__(self, data, ID, infos=dict(), random_state=None):
+    def __init__(self, data, ID, infos=OrderedDict(), random_state=None):
         """
         data: panda data frame with two colums, "action" and "observation"
         ID: a number representing the participant
-        infos: a dictionnary with key/values describing traits of the participants, that can be used later on to give priors to models.
+        infos: a dictionary with key/values describing traits of the participants, that can be used later on to give priors to models. Note: use order of names not guaranteed before python 3.7 unless implementation such as OrderedDict is used.
         random_state: an object from numpy.random.RandomState to draw random numbers from
         """
         self._data = data
@@ -122,7 +124,7 @@ class Subject():
         """
         Return a copy of the information about the subject, a dict of traits and their associated level.
         """
-        return dict(self._infos)
+        return OrderedDict(self._infos)
         
     def getActions(self):
         """
@@ -139,11 +141,12 @@ class Subject():
         if len(self._infos) > 0:
             traits = ""
             groups = ""
-            traits += self._infos.keys()[0]
-            groups += self._infos[self._infos.keys()[0]]
+            # counting on either python >= 3.7 or OrderedDict to guarantee repeatability of ordered names
+            traits += list(self._infos.keys())[0]
+            groups += self._infos[list(self._infos.keys())[0]]
             for i in range(1, len(self._infos)):
-                traits += "-" + self._infos.keys()[i]
-                groups += "-" + self._infos[self._infos.keys()[i]]
+                traits += "-" + list(self._infos.keys())[i]
+                groups += "-" + self._infos[list(self._infos.keys())[i]]
             name = traits + "::" + groups
         return name
         
@@ -153,7 +156,7 @@ class Subject():
         """
         traits = ""
         if len(self._infos) > 0:
-            traits += self._infos.keys()[0]
+            traits += list(self._infos.keys())[0]
             for i in range(1, len(self._infos)):
-                traits += "-" + self._infos.keys()[i]
+                traits += "-" + list(self._infos.keys())[i]
         return traits
