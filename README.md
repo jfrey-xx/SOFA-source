@@ -33,3 +33,13 @@ The experiment comprised two sessions. The first session was used to create prio
 The adaptive model (SOFA) was compared against a random model (random selection of the bias each run) and fixed models (same bias always selected). The behavior of adaptive model was tested depending if priors were given or not, if said priors were purposely misleading or not, and if observations were used or not.
 
 The output of the simulations were recorded in `data/models_big.csv.bz2` and R was used to process the data (entry point `R/main.R`).
+
+# Licence
+
+Copyright (c) 2019-2026 Jérémy Frey & Jelena Mladenović
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <http://www.gnu.org/licenses/>.
