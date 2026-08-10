@@ -6,7 +6,6 @@
 import pandas as pd # your data frame in R
 import numpy as np
 from numpy.random import RandomState # used as random genererator
-from collections import OrderedDict
 
 from subjects import VirtualSubjects
 from model_random import ModelRandom
@@ -143,10 +142,9 @@ models = [
 # init random generator -- will be reset before running a new model on a new subject
 random_state = RandomState(master_seed)
 
-# init output with lists. will be converted before export to dataframe: set_id, subject_id, model_name, run_number, action_taken, observation
-# OrderedDict to guarantee output columns in this order
+# init output with lists. will be converted before export to dataframe
 # TODO: try to optimize memory allocation
-output = OrderedDict({
+output = {
     "ID": [],
     "ID_num": [],
     "action": [],
@@ -155,7 +153,7 @@ output = OrderedDict({
     "run": [],
     "seed": [],
     "set": []
-})
+}
 
 # create list of subjects from all the different sets
 subjects = []
@@ -206,4 +204,5 @@ for s in range(nb_seeds):
 # exporting data
 df = pd.DataFrame(output)
 print("Exporting to: " + output_file)
-df.to_csv(output_file, index=False, compression="bz2")
+# explicit column order no matter python and panda version 
+df.to_csv(output_file, columns=["ID", "ID_num", "action", "model", "observation", "run", "seed", "set"], index=False, compression="bz2")
