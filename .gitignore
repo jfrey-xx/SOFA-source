@@ -6,5 +6,8 @@
 *.pyc
 __pycache__
 
+# rmarkdown output
+*.html
+
 # leftovers from failed rmarkdown
 *.png
