@@ -18,7 +18,9 @@ The model possesses only two parameters. The first parameter is weight of the pr
 
 The model is implemented in python, as a `ModelAdaptative` class (`python/model_adaptive.py`). A `Model` abstraction class (`python/model.py`) is used to facilitate the comparisons with other models.
 
-To run and test the model with default dataset, simply run `python/main.py` -- tested with python 2.7 and python 3.12. The required python packages are listed in the `python/requirements.txt` file.
+To run and test the model with default dataset, simply run `python/main.py`. The required python packages are listed in the `python/requirements.txt` file.
+
+Tested with python 2.7 (pandas 0.23.4 and numpy 1.14.5) and python 3.12 (pandas 2.3.1 and numpy 2.3.5).
 
 ## Evaluation
 
@@ -32,7 +34,7 @@ The experiment comprised two sessions. The first session was used to create prio
 
 The adaptive model (SOFA) was compared against a random model (random selection of the bias each run) and fixed models (same bias always selected). The behavior of adaptive model was tested depending if priors were given or not, if said priors were purposely misleading or not, and if observations were used or not.
 
-The output of the simulations were recorded in `data/models_big.csv.bz2` and R was used to process the data (entry point `R/main.R`).
+The output of the simulations were recorded in `data/models_big.csv.bz2` and R was used to process the data (entry point `R/main.R`, tested with R 4.3.3 and psych 2.4.1, ggsignif 0.6.4, multcomp 1.4-25, nlme 3.1-164, ez 4.5-0, ggplot2 3.4.4, rmarkdown 2.25).
 
 # Licence
 
