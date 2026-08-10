@@ -25,10 +25,11 @@ Pre-process
 # will output data and groups there
 input_file <- "../data/models_big.csv.bz2"
 # loading main data
-data <- read.csv(input_file)
+# Note: R 4 defaults to stringAsFactors FALSE, 
+data <- read.csv(input_file,  stringsAsFactors = TRUE)
 
 # mean across seeds
-datam <- aggregate(. ~ ID + model + run, data = data, mean)
+datam <- aggregate(observation ~ ID + model + run, data = data, mean)
 ```
 
 
