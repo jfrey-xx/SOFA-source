@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+authors:
+- family-names: Frey
+  given-names: Jérémy
+  orcid: https://orcid.org/0000-0002-3498-0065
+- family-names: Mladenović
+  given-names: Jelena
+  orcid: https://orcid.org/0000-0002-1149-8225
+title:SOFA: Softmax Optimized Feedback Adaptation
+version: v0.1.0
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.21890344
+date-released: 2026-08-11

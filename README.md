@@ -45,3 +45,23 @@ This program is free software: you can redistribute it and/or modify it under th
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details.
 
 You should have received a copy of the GNU Affero General Public License along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+# Citation
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21890344.svg)](https://doi.org/10.5281/zenodo.21890344)
+
+If you use this software, please cite it as below:
+
+```bibtex
+@software{frey_2026_21890344,
+  author       = {Frey, J\'{e}r\'{e}my and
+                  Mladenovi\'{c}, Jelena},
+  title        = {SOFA: Softmax Optimized Feedback Adaptation},
+  month        = aug,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v0.1.0},
+  doi          = {10.5281/zenodo.21890344},
+  url          = {https://github.com/jfrey-xx/SOFA-source},
+}
+```
