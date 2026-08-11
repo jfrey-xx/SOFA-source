@@ -12,11 +12,11 @@ The model records observations, i.e. past choices and their (averaged) associate
 
 The more evidence toward a positive outcome, the more likely the action leading to said outcome will be selected. To do so, a softmax function is used to translate knowledge (observations and/or priors) into probabilistic actions. 
 
-The model possesses only two parameters. The first parameter is weight of the priors, a coefficient applied before softmax. The second parameter is the weight of the observations, a coefficient applied to observations that will increase by that much over time. The reasoning is that the more observations the model gathers, the more trustful it becomes in them ; this is akin to a exploration / exploitation ratio.
+The model possesses only two parameters. The first parameter is the confidence in the priors, a coefficient applied to them before softmax. The second parameter is the weight of the observations, a coefficient applied to observations that will increase by that much each iteration. The reasoning is that the more observations the model gathers, the more trustful it becomes in them. Increasing the weight is akin to speeding-up the shift from exploration to exploitation. 
 
 ## Implementation
 
-The model is implemented in python, as a `ModelAdaptative` class (`python/model_adaptive.py`). A `Model` abstraction class (`python/model.py`) is used to facilitate the comparisons with other models.
+The model is implemented in python, as a `ModelAdaptive` class (`python/model_adaptive.py`). A `Model` abstraction class (`python/model.py`) is used to facilitate the comparisons with other models. For repeatability, a numpy `RandomState` instance can be passed to the models to draw random numbers from. 
 
 To run and test the model with default dataset, simply run `python/main.py`. The required python packages are listed in the `python/requirements.txt` file.
 
