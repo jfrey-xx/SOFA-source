@@ -19,8 +19,8 @@ class ModelAdaptive(Model):
         """
         priors: Prior object, will fetch from it expected mean outcome for each action. If no given priors, will defalut to same proba for all actions for the first observations. Init will fail if there is no prior for each trait/level/action of the subject. Note: average priors among actions if several of them are available.
         optional parameters:
-            priors_strength=1: positive float, up to which point the priors will take precedence over observations. 0: disable priors, init with same proba for all actions -- or with observations_default if given
-            observations_strength=1: float: positive: with each iteration the action with highest outcome will be more likely to be picked. 0: observation will have the same weight all along. -1: disable observations.
+            priors_strength=10: positive float, up to which point the priors will take precedence over observations. 0: disable priors, init with same proba for all actions -- or with observations_default if given
+            observations_strength=2: float: positive: with each iteration the action with highest outcome will be more likely to be picked. 0: observation will have the same weight all along. -1: disable observations.
             observations_default: a float, will be used to init first observations in case no priors are given. None (default): first observations will be 1 divided by number of actions
         """
         # TODO: less hackish way to get both named parameters and variable parameters in python2
@@ -28,12 +28,12 @@ class ModelAdaptive(Model):
             priors_strength = kwargs["priors_strength"]
             kwargs.pop("priors_strength")
         else:
-            priors_strength = 1
+            priors_strength = 10
         if "observations_strength" in kwargs:
             observations_strength = kwargs["observations_strength"]
             kwargs.pop("observations_strength")
         else:
-            observations_strength = 1
+            observations_strength = 2
         if "observations_default" in kwargs:
             observations_default = kwargs["observations_default"]
             kwargs.pop("observations_default")
