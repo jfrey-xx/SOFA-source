@@ -7,7 +7,7 @@ authors:
 - family-names: Mladenović
   given-names: Jelena
   orcid: https://orcid.org/0000-0002-1149-8225
-title:SOFA: Softmax Optimized Feedback Adaptation
+title:SOFA: Softmax Feedback Adaptation
 version: v0.1.0
 identifiers:
   - type: doi

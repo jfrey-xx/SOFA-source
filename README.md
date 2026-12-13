@@ -1,5 +1,5 @@
 
-# SOFA: Softmax Optimized Feedback Adaptation
+# SOFA: Softmax Feedback Adaptation
 
 ## Description
 
@@ -56,7 +56,7 @@ If you use this software, please cite it as below:
 @software{frey_2026_21890344,
   author       = {Frey, J\'{e}r\'{e}my and
                   Mladenovi\'{c}, Jelena},
-  title        = {SOFA: Softmax Optimized Feedback Adaptation},
+  title        = {SOFA: Softmax Feedback Adaptation},
   month        = aug,
   year         = 2026,
   publisher    = {Zenodo},
